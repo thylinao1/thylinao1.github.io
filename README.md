@@ -31,7 +31,6 @@ in between.
 | `projects/assets/` | Figures, four paper PDFs, and a captioned video used by individual project pages |
 | `assets/` | Institution logos, a certificate scan, two competition result images, and the social-card image for the masked-distress page |
 | `Maksim_Silchenko_CV.pdf` | CV linked from the landing page |
-| `photo.jpg` | Portrait used in the hero section |
 
 ## Pages under `projects/`
 

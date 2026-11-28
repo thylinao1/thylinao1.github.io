@@ -33,9 +33,7 @@
   .wrap{max-width:var(--maxw); margin:0 auto; padding:0 24px}
 
   /* intro */
-  .intro{display:grid; grid-template-columns:105px 1fr; grid-template-rows:auto auto 1fr; column-gap:28px; align-items:start; padding-top:36px}
-  .photo{grid-row:1 / 4; width:105px; height:140px; object-fit:cover; border-radius:4px; display:block}
-  .intro > :not(.photo){grid-column:2}
+  .intro{padding-top:36px}
   .intro h1{font-size:30px; line-height:1.15; font-weight:700; margin:0 0 2px; letter-spacing:-.01em}
   .role{margin:0 0 10px; color:var(--muted)}
   .interests{display:flex; flex-wrap:wrap; align-items:baseline; margin:0 0 10px; color:var(--ink)}
@@ -114,11 +112,7 @@
   }
   @media(max-width:520px){
     .wrap{padding:0 16px}
-    .intro{grid-template-columns:72px 1fr; column-gap:16px; padding-top:28px}
-    .photo{grid-row:1; width:72px; height:96px}
-    .intro-head{align-self:center}
-    .intro > .interests, .intro > .links{grid-column:1 / -1}
-    .intro > .interests{margin-top:14px}
+    .intro{padding-top:28px}
     .cols{padding-top:26px}
     .intro h1{font-size:25px}
     .modal-overlay{padding:10px}
@@ -130,7 +124,6 @@
 <body>
 
 <header class="wrap intro">
-  <img class="photo" src="photo.jpg" width="105" height="140" alt="Maksim Silchenko">
   <div class="intro-head">
     <h1>Maksim Silchenko</h1>
     <p class="role">MSc student, NUS School of Computing &middot; SPAR Research Fellow &middot; Singapore</p>
@@ -197,7 +190,7 @@
     <section id="s-edu" aria-labelledby="h-edu">
       <h2 id="h-edu">Education</h2>
       <ul class="list rows">
-        <li><span>NUS &middot; MSc (Business Analytics), School of Computing</span><span class="meta">2026 to 2028</span></li>
+        <li><span>NUS &middot; MSc, School of Computing, specialising in Machine Learning</span><span class="meta">2026 to 2028</span></li>
         <li><span>City, University of London &middot; BSc, First-Class Honours</span><span class="meta">2022 to 2026</span></li>
       </ul>
       <details class="more">
@@ -309,12 +302,12 @@
           </div>
         </div></li>
         <li class="card-li"><div class="project-card" data-project-id="tom-likelihoods" tabindex="0" role="button" aria-haspopup="dialog">
-          <span class="project-title">LLM Likelihoods for Bayesian Theory-of-Mind</span><span class="meta">Sep 2026 to now</span>
+          <span class="project-title">LLM Likelihoods for Bayesian Theory-of-Mind</span><span class="meta">Sep to Nov 2026</span>
           <p class="sub">Supervisor: Prof. Tan Zhi-Xuan, NUS CoSI Lab</p>
           <div class="project-detail">
             <ul>
               <li>Measured how stable LLM judgements of a person's beliefs and goals are under meaning-preserving rewording (2 datasets, 5 model families).</li>
-              <li>Evaluating benchmark memorization in frontier models, and whether larger/newer models natively perform Bayesian inference in the relevant scenarios.</li>
+              <li>Evaluated benchmark memorization in frontier models, and whether larger/newer models natively perform Bayesian inference in the relevant scenarios.</li>
               <li>Developing a reliable Bayesian probabilistic system that works with natural language.</li>
             </ul>
           </div>

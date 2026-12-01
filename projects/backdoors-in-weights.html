@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backdoors in model weights</title>
+<meta name="description" content="A research project in three parts on backdoors planted in language models by fine-tuning: how they are stored, whether weight decomposition can isolate them, and whether they can be found blind.">
+<meta property="og:title" content="Backdoors in model weights">
+<meta property="og:description" content="Storage, decomposition and detection: a research project in three parts.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,380;0,9..144,460;0,9..144,600;1,9..144,420&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Palette taken from a tea garden in morning mist: pale green haze, deep leaf greens, red laterite soil. */
+  --mist-hi:#f5f8f1; --mist-lo:#dde8d8;
+  --ink:#1b2a21; --ink-2:#44564a; --ink-3:#6b7c70;
+  --leaf-deep:#2e5a3a; --leaf:#3f7446;
+  --soil:#8a4a30; --soil-deep:#5a2e21;
+  --paper:#fbfcf8;
+  --font-display:"Fraunces","Source Serif 4",Georgia,serif;
+  --font-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --pad:clamp(20px,4vw,52px);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --duration-fast:180ms;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.56;
+  -webkit-font-smoothing:antialiased;background:var(--soil-deep);overflow-x:hidden;
+}
+::selection{background:rgba(63,116,70,.24)}
+
+.stage{
+  position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);
+  height:100vh;height:100svh;min-height:540px;overflow:hidden;
+  background:
+    radial-gradient(60% 46% at 80% 14%, rgba(255,250,226,.95), rgba(255,250,226,0) 70%),
+    linear-gradient(180deg,var(--mist-hi) 0%,#e9f0e5 55%,var(--mist-lo) 100%);
+}
+.top{padding:var(--pad) var(--pad) 0;position:relative;z-index:2;max-width:46rem}
+.home{
+  display:inline-flex;align-items:center;gap:7px;font-size:14.5px;color:var(--ink-3);
+  text-decoration:none;margin-bottom:clamp(14px,2.4vh,26px);padding:4px 0;
+  transition:color var(--duration-fast) ease;
+}
+.home svg{transition:transform var(--duration-fast) var(--ease)}
+.home:hover{color:var(--leaf-deep)}
+.home:hover svg{transform:translateX(-3px)}
+h1{
+  font-family:var(--font-display);font-weight:460;font-size:clamp(1.9rem,1.25rem + 2.3vw,3.05rem);
+  line-height:1.06;letter-spacing:-.012em;margin:0;text-wrap:balance;
+}
+.lede{margin:.55em 0 0;color:var(--ink-2);font-size:clamp(1rem,.95rem + .25vw,1.14rem);max-width:40rem}
+
+#plant{display:block;width:100%;height:100%;overflow:visible;position:relative;z-index:1}
+#plant text{font-family:var(--font-display);font-style:italic;font-weight:420;font-size:21px;fill:var(--ink-2);
+  transition:fill var(--duration-fast) ease}
+.leaf{outline:none}
+a.leaf{cursor:pointer}
+.leaf .sheen{fill:#f1ffd0;fill-opacity:0;stroke:transparent;stroke-width:16;pointer-events:all;transition:fill-opacity 240ms ease}
+.leaf:hover .sheen,.leaf.is-open .sheen,.leaf:focus-visible .sheen{fill-opacity:.17}
+.leaf:hover text,.leaf.is-open text,.leaf:focus-visible text{fill:var(--ink)}
+a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:underline;text-underline-offset:4px}
+.leaf:focus-visible .sheen{stroke:var(--ink);stroke-width:2.4}
+.leaf:active .sheen{fill-opacity:.28}
+
+.card{
+  position:fixed;z-index:5;width:440px;max-width:calc(100vw - 32px);left:0;top:0;
+  background:var(--paper);border:1px solid rgba(46,90,58,.24);
+  border-radius:2px 20px 2px 20px;padding:20px 24px 20px;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 6px rgba(27,42,33,.07),0 26px 48px -22px rgba(27,42,33,.42);
+  opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none;
+  transition:opacity var(--duration-fast) ease,transform 260ms var(--ease),visibility 0s linear var(--duration-fast);
+}
+.card.is-open{opacity:1;visibility:visible;transform:none;pointer-events:auto;
+  transition:opacity var(--duration-fast) ease,transform 260ms var(--ease),visibility 0s}
+.card-part{margin:0 0 4px;font-family:var(--font-display);font-style:italic;font-weight:420;font-size:15.5px;color:var(--leaf)}
+.card-title{margin:0;font-family:var(--font-display);font-weight:460;font-size:21px;line-height:1.2;letter-spacing:-.005em;text-wrap:balance}
+.card-body{margin:10px 0 0;font-size:15.5px;line-height:1.55;color:var(--ink-2)}
+.card-body.is-status{font-style:italic;color:var(--ink-3)}
+.card-more{
+  display:inline-block;margin-top:14px;font-weight:600;font-size:15.5px;color:var(--leaf-deep);
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;
+  transition:color var(--duration-fast) ease;
+}
+.card-more:hover{color:var(--ink);text-decoration-thickness:2px}
+.card-more:focus-visible,.home:focus-visible{outline:2px solid var(--leaf-deep);outline-offset:3px;border-radius:2px}
+.card-more[hidden]{display:none}
+
+.sr{position:fixed;left:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fallback{position:relative;z-index:2;padding:0 var(--pad)}
+
+/* Wide screens: the shoot stands right of the heading and uses the full height. */
+@media (min-width:1280px) and (min-aspect-ratio:3/2){
+  .stage{display:block}
+  #plant{position:absolute;inset:0}
+}
+.card.is-sheet{left:12px;right:12px;top:auto;bottom:12px;width:auto;max-width:560px;margin-inline:auto;
+  max-height:62vh;overflow:auto;padding:18px 20px}
+@media (prefers-reduced-motion:reduce){
+  .card,.card.is-open,.home svg,.leaf .sheen{transition:none}
+}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <header class="top">
+    <a class="home" href="../index.html"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.2 2 3.2 6l4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a>
+    <h1>Backdoors in model weights</h1>
+    <p class="lede">A research project in three parts: storage, decomposition and detection.</p>
+  </header>
+
+  <svg id="plant" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMax meet" role="group" aria-label="A growing tea shoot. Its three large leaves stand for the three parts of the project.">
+    <defs>
+      <linearGradient id="g-stem" gradientUnits="userSpaceOnUse" x1="0" y1="700" x2="0" y2="250">
+        <stop offset="0" stop-color="#6b4a34"/><stop offset=".3" stop-color="#6f7a3e"/><stop offset="1" stop-color="#5f9148"/>
+      </linearGradient>
+      <linearGradient id="g-soil" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8f4e33"/><stop offset="1" stop-color="#5a2e21"/>
+      </linearGradient>
+      <radialGradient id="g-shade">
+        <stop offset="0" stop-color="#2a130c" stop-opacity=".42"/><stop offset="1" stop-color="#2a130c" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <g id="mountains" aria-hidden="true"></g>
+    <g id="hills" aria-hidden="true"></g>
+    <g id="gusts" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"></g>
+    <g aria-hidden="true">
+      <rect x="-3000" y="700" width="7000" height="1400" fill="url(#g-soil)"/>
+      <rect x="-3000" y="700" width="7000" height="2.5" fill="#a9623f"/>
+      <g id="pebbles" fill="#4b251a" opacity=".5"></g>
+      <ellipse id="shade" cx="500" cy="708" rx="150" ry="11" fill="url(#g-shade)"/>
+    </g>
+    <path id="stem" fill="url(#g-stem)" aria-hidden="true"/>
+    <g id="nodes" fill="#62863f" aria-hidden="true"></g>
+    <g id="young" aria-hidden="true"></g>
+    <g id="leaves"></g>
+    <path d="M446 703 Q500 676 554 703 Z" fill="#7c4029" aria-hidden="true"/>
+  </svg>
+
+  <noscript>
+    <ul class="fallback">
+      <li><a href="https://claude.ai/artifact/Waxj5V5mckqfR9hSyxWkbe">Part 1: How Fine-Tuned Backdoors Are Stored Across Layers</a></li>
+      <li>Part 2: Can Weight Decomposition Find a Hidden Backdoor? Report in editing.</li>
+      <li>Part 3: Can existing methods find it blind? Report to come.</li>
+    </ul>
+  </noscript>
+</main>
+
+<aside class="card" id="card" aria-hidden="true">
+  <p class="card-part" id="card-part"></p>
+  <h2 class="card-title" id="card-title"></h2>
+  <p class="card-body" id="card-body"></p>
+  <a class="card-more" id="card-more" target="_blank" rel="noopener" tabindex="-1">Read more</a>
+</aside>
+<div class="sr" id="descriptions"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     Content. One entry per large leaf, from the ground up.
+     To publish a report, put its address in `href`; the leaf then links to it.
+     ------------------------------------------------------------------ */
+  var PARTS = [
+    {
+      part: 'Part 1',
+      title: 'How Fine-Tuned Backdoors Are Stored Across Layers',
+      body: 'We studied two small language models, GPT-2 small and Qwen2.5-0.5B. When a backdoor is fine-tuned into many layers at once, it does not end up in one dominant weight matrix. Instead, training spreads small edits across all trainable layers. Each edit is only 1% to 3% of the size of its base matrix. As a result, groups of layers must act together for the backdoor to work. This distributed storage holds on both models. Some internal details do not carry over. GPT-2 small has a large push toward the payload in its final layer, even without the trigger. In Qwen2.5-0.5B this push is much weaker or absent.',
+      href: 'https://claude.ai/artifact/Waxj5V5mckqfR9hSyxWkbe'
+    },
+    {
+      part: 'Part 2',
+      title: 'Can Weight Decomposition Find a Hidden Backdoor?',
+      body: 'Report in editing.',
+      href: null
+    },
+    {
+      part: 'Part 3',
+      title: 'Can existing methods find it blind?',
+      body: 'Report to come.',
+      href: null
+    }
+  ];
+
+  /* ------------------------------------------------------------------
+     Wind. Returns the force on the plant at time t (seconds).
+     Positive blows to the right. About 1 is a light breeze, 4 to 5 a gust.
+     Change this function to change the weather.
+     ------------------------------------------------------------------ */
+  var GUST_RISE = 0.7;            // seconds from the start of a gust to its peak
+  var gust = { start: 3.2, power: 3.4 };
+
+  function windAt(t) {
+    var breeze = 0.9
+      + 0.5 * Math.sin(t * 0.31)
+      + 0.35 * Math.sin(t * 0.83 + 1.7)
+      + 0.2 * Math.sin(t * 2.1 + 0.4);
+    var x = (t - gust.start) / GUST_RISE;
+    var push = x > 0 ? gust.power * x * Math.exp(1 - x) : 0;
+    return breeze + push;
+  }
+
+  function scheduleNextGust(t) {
+    gust = { start: t + 5 + Math.random() * 6, power: 2.4 + Math.random() * 2.2 };
+  }
+
+  /* ------------------------------------------------------------------
+     Geometry (units of the SVG viewBox)
+     ------------------------------------------------------------------ */
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var VIEW_WIDE = '-240 0 1240 800';   // plant right of centre, room for a card on its left
+  var VIEW_FULL = '-180 0 1180 800';   // wide screens: plant beside the heading, full height
+  var VIEW_TALL = '195 150 610 650';   // portrait screens: closer crop
+  var BASE = { x: 500, y: 700 };
+  var STEM_LEN = 480;
+  var STEM_SEGMENTS = 32;
+  var STEM_W_BASE = 8;
+  var STEM_W_TIP = 2.2;
+  var DEG = 180 / Math.PI;
+
+  /* The large leaves are small 3D surfaces seen by a camera that looks slightly down.
+     at: position along the stem (0 ground, 1 tip).   side: -1 left, 1 right.
+     pitch: degrees the leaf is raised at its base.    rise, drop: the arc of the midrib (it lifts, then hangs).
+     yaw: radians the leaf swings toward the viewer.   roll, twist: rotation of the blade about its midrib. */
+  var CAMERA_TILT = 0.55;
+  var KEEL = 0.16;                 // the two halves of a blade fold up in a shallow V
+  var LEAF_STEPS = 44;
+  var COS_E = Math.cos(CAMERA_TILT), SIN_E = Math.sin(CAMERA_TILT);
+
+  var LEAVES = [
+    { at: 0.30, side: -1, len: 218, half: 60, pitch: 7, rise: 0.20, drop: 0.40, yaw: 0.36, roll: 0.02, twist: 0.26,
+      far: '#4b8251', near: '#2c5637', vein: '#a4c796', stiff: 30, damp: 3.0, gain: 0.95, delay: 0.55 },
+    { at: 0.52, side: 1, len: 198, half: 56, pitch: 9, rise: 0.22, drop: 0.36, yaw: -0.24, roll: -0.03, twist: 0.24,
+      far: '#57904f', near: '#33633a', vein: '#afd09b', stiff: 40, damp: 3.4, gain: 0.8, delay: 0.85 },
+    { at: 0.72, side: -1, len: 164, half: 46, pitch: 19, rise: 0.24, drop: 0.27, yaw: 0.16, roll: 0.0, twist: 0.2,
+      far: '#72ab58', near: '#488443', vein: '#c7e3a8', stiff: 54, damp: 3.9, gain: 0.65, delay: 1.15 }
+  ];
+
+  // Young growth, still held close to the stem. rel: degrees away from the stem.
+  var YOUNG = [
+    { at: 0.86, rel: 15, len: 80, half: 15, fill: '#8cbd5c', lit: '#aed578', delay: 1.45 },
+    { at: 0.94, rel: -11, len: 56, half: 10, fill: '#a3cd68', lit: '#c3e287', delay: 1.65 },
+    { at: 1.0, rel: 2, len: 40, half: 5.5, fill: '#b9db7c', lit: '#d5ec9d', delay: 1.85 }
+  ];
+
+  var STEM_STIFF = 14;
+  var STEM_DAMP = 2.2;
+  var CALM_WHEN_HELD = 0.2;       // share of the wind left while a leaf is hovered or open
+  var HIDE_DELAY_MS = 260;
+  var SHEET_BREAKPOINT = 720;
+
+  function el(name, attrs, parent) {
+    var node = document.createElementNS(SVG_NS, name);
+    for (var key in attrs) node.setAttribute(key, attrs[key]);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function f1(v) { return v.toFixed(1); }
+
+  var svg = document.getElementById('plant');
+  var stemPath = document.getElementById('stem');
+  var shade = document.getElementById('shade');
+
+  /* ---------- scenery: mountain silhouettes, a hill with rows of tea, a few stones ---------- */
+  // A ridgeline from layered noise: the folded first layers give sharp peaks, the fine ones give crags.
+  function noise(x, seed) {
+    function hash(n) { var v = Math.sin(n * 127.1 + seed * 311.7) * 43758.5453; return v - Math.floor(v); }
+    var i = Math.floor(x), f = x - i, smooth = f * f * (3 - 2 * f);
+    return hash(i) + (hash(i + 1) - hash(i)) * smooth;
+  }
+  function peaked(x, seed) { return 1 - Math.abs(2 * noise(x, seed) - 1); }
+  function ridge(seed, base, height) {
+    var d = 'M-1700 720';
+    for (var x = -1700; x <= 2700; x += 12) {
+      var h = 0.58 * peaked(x / 360, seed) + 0.26 * peaked(x / 130, seed + 1)
+        + 0.11 * noise(x / 48, seed + 2) + 0.05 * noise(x / 19, seed + 3);
+      d += 'L' + x + ' ' + f1(base - height * h);
+    }
+    return d + 'L2700 720Z';
+  }
+  function hillLine(base, a1, q1, p1, a2, q2, p2, shift) {
+    var d = '';
+    for (var x = -1700; x <= 2700; x += 40) {
+      var y = base - a1 * Math.sin(x * q1 + p1) - a2 * Math.sin(x * q2 + p2) + shift;
+      d += (d ? 'L' : 'M') + x + ' ' + f1(y);
+    }
+    return d;
+  }
+  (function buildScenery() {
+    var mountains = document.getElementById('mountains');
+    el('path', { d: ridge(11, 610, 360), fill: '#dbe4e1' }, mountains);
+    el('path', { d: ridge(47, 650, 260), fill: '#cad8d2' }, mountains);
+    el('path', { d: ridge(203, 690, 180), fill: '#b8cbc2' }, mountains);
+    var hills = document.getElementById('hills');
+    el('path', { d: hillLine(662, 26, 0.003, 4, 11, 0.0081, 0, 0) + 'L2700 720L-1700 720Z', fill: '#a9c4a3' }, hills);
+    [10, 21, 33].forEach(function (shift) {
+      el('path', { d: hillLine(662, 26, 0.003, 4, 11, 0.0081, 0, shift), fill: 'none', stroke: '#96b591', 'stroke-width': 1.4 }, hills);
+    });
+    var pebbles = document.getElementById('pebbles');
+    [[212, 728, 9], [318, 752, 5], [401, 722, 4], [612, 741, 7], [704, 719, 4], [823, 760, 10], [90, 770, 6], [930, 730, 5]]
+      .forEach(function (p) { el('ellipse', { cx: p[0], cy: p[1], rx: p[2], ry: p[2] * 0.42 }, pebbles); });
+  })();
+
+  /* ---------- wind streaks that cross the scene with each gust ---------- */
+  var streaks = [0, 1, 2].map(function () {
+    return el('path', { d: 'M0 0q55 -13 110 0t110 0', opacity: 0 }, document.getElementById('gusts'));
+  });
+  var streakRows = [270, 400, 520];
+  var STREAK_SECONDS = 1.7;
+
+  /* ---------- shared outline of a tea leaf: widest before the middle, toothed edge, pointed tip ---------- */
+  var STALK = 0.08;
+  function along(u) { return STALK + (1 - STALK) * u; }
+  function bladeHalfWidth(half, u, toothed) {
+    var w = half * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.78)), 0.85);
+    return toothed && u > 0.14 && u < 0.95 ? w * (1 - 0.075 * ((u * 24) % 1)) : w;
+  }
+
+  /* ---------- young leaves: flat shapes, drawn once and only moved ---------- */
+  var nodesGroup = document.getElementById('nodes');
+  var youngGroup = document.getElementById('young');
+
+  var young = YOUNG.map(function (spec) {
+    var steps = 28, top = [], bottom = [], mid = [];
+    for (var i = 0; i <= steps; i++) {
+      var u = i / steps, x = spec.len * along(u), w = bladeHalfWidth(spec.half, u, false);
+      top.push(f1(x) + ' ' + f1(-w));
+      bottom.push(f1(x) + ' ' + f1(w));
+      mid.push(f1(x) + ' 0');
+    }
+    var body = el('g', {}, youngGroup);
+    el('path', { d: 'M0 0L' + mid[0], fill: 'none', stroke: '#6f9a48', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, body);
+    el('path', { d: 'M' + top.join('L') + 'L' + bottom.slice().reverse().join('L') + 'Z', fill: spec.fill }, body);
+    el('path', { d: 'M' + top.join('L') + 'L' + mid.slice().reverse().join('L') + 'Z', fill: spec.lit, opacity: 0.8 }, body);
+    return { spec: spec, body: body, node: spec.at < 1 ? el('circle', { r: 0 }, nodesGroup) : null };
+  });
+
+  /* ---------- large leaves ---------- */
+  var leavesGroup = document.getElementById('leaves');
+  var descriptions = document.getElementById('descriptions');
+
+  var leaves = LEAVES.map(function (spec, i) {
+    var part = PARTS[i];
+    var wrap = part.href
+      ? el('a', { href: part.href, target: '_blank', rel: 'noopener', 'class': 'leaf' }, leavesGroup)
+      : el('g', { tabindex: 0, role: 'img', 'class': 'leaf' }, leavesGroup);
+    wrap.setAttribute('aria-label', part.part + ': ' + part.title + (part.href ? '' : '. ' + part.body));
+    if (part.href) {
+      var note = document.createElement('p');
+      note.id = 'desc-' + i;
+      note.textContent = part.body;
+      descriptions.appendChild(note);
+      wrap.setAttribute('aria-describedby', note.id);
+    }
+    var body = el('g', {}, wrap);
+    var stalk = el('path', { fill: 'none', stroke: '#62863f', 'stroke-width': 3.6, 'stroke-linecap': 'round', 'pointer-events': 'none' }, body);
+    var far = el('path', { fill: spec.far, 'pointer-events': 'none' }, body);
+    var near = el('path', { fill: spec.near, 'pointer-events': 'none' }, body);
+    var veins = el('path', { fill: 'none', stroke: spec.vein, 'stroke-width': 1.1, opacity: 0.62, 'stroke-linecap': 'round', 'pointer-events': 'none' }, body);
+    var sheen = el('path', { 'class': 'sheen' }, body);   // highlight, focus ring and the forgiving hit area
+    var label = el('text', { 'text-anchor': spec.side < 0 ? 'end' : 'start' }, wrap);
+    label.textContent = part.part;
+
+    var widths = [], ts = [];
+    for (var k = 0; k <= LEAF_STEPS; k++) {
+      ts.push(along(k / LEAF_STEPS));
+      widths.push(bladeHalfWidth(spec.half, k / LEAF_STEPS, true));
+    }
+    return {
+      spec: spec, part: part, wrap: wrap, body: body, label: label,
+      stalk: stalk, far: far, near: near, veins: veins, sheen: sheen,
+      ts: ts, widths: widths,
+      mid: new Float32Array(2 * (LEAF_STEPS + 1)),
+      farEdge: new Float32Array(2 * (LEAF_STEPS + 1)),
+      nearEdge: new Float32Array(2 * (LEAF_STEPS + 1)),
+      node: el('circle', { r: 0 }, nodesGroup),
+      angle: 0, speed: 0, phase: 1.3 + i * 2.1
+    };
+  });
+
+  function pointList(points, from, to) {
+    var out = '', step = from <= to ? 1 : -1;
+    for (var i = from; i !== to + step; i += step) {
+      out += (out ? 'L' : '') + f1(points[2 * i]) + ' ' + f1(points[2 * i + 1]);
+    }
+    return out;
+  }
+
+  // Project the leaf surface and write its paths. Wind turns into roll, swing and droop.
+  function shapeLeaf(leaf, t, force) {
+    var spec = leaf.spec, n = LEAF_STEPS, mid = leaf.mid, farEdge = leaf.farEdge, nearEdge = leaf.nearEdge;
+    var sway = spec.side * leaf.angle;
+    var yaw = spec.yaw + sway * 0.8;
+    var roll = spec.roll + sway * 1.4 + 0.09 * Math.sin(t * 1.7 + leaf.phase) + 0.012 * force * Math.sin(t * 6.1 + leaf.phase);
+    var drop = spec.drop - sway * 0.22;
+    var cosYaw = Math.cos(yaw), sinYaw = Math.sin(yaw);
+    for (var i = 0; i <= n; i++) {
+      var u = i / n, s = leaf.ts[i], reach = spec.len * s, w = leaf.widths[i];
+      var lift = spec.len * (spec.rise * s - drop * s * s);
+      var mx = reach * cosYaw;
+      var my = -lift * COS_E + reach * sinYaw * SIN_E;
+      var turn = roll + spec.twist * u * u;
+      var kn = KEEL + turn, kf = KEEL - turn;
+      mid[2 * i] = mx;
+      mid[2 * i + 1] = my;
+      nearEdge[2 * i] = mx - sinYaw * Math.cos(kn) * w;
+      nearEdge[2 * i + 1] = my + w * (-Math.sin(kn) * COS_E + cosYaw * Math.cos(kn) * SIN_E);
+      farEdge[2 * i] = mx + sinYaw * Math.cos(kf) * w;
+      farEdge[2 * i + 1] = my + w * (-Math.sin(kf) * COS_E - cosYaw * Math.cos(kf) * SIN_E);
+    }
+    var midForward = pointList(mid, 0, n);
+    leaf.stalk.setAttribute('d', 'M0 0L' + f1(mid[0]) + ' ' + f1(mid[1]));
+    leaf.far.setAttribute('d', 'M' + midForward + 'L' + pointList(farEdge, n, 0) + 'Z');
+    leaf.near.setAttribute('d', 'M' + midForward + 'L' + pointList(nearEdge, n, 0) + 'Z');
+    leaf.sheen.setAttribute('d', 'M' + pointList(farEdge, 0, n) + 'L' + pointList(nearEdge, n, 0) + 'Z');
+
+    var veins = 'M' + midForward;
+    for (var k = 1; k <= 7; k++) {
+      var u0 = 0.06 + 0.115 * k;
+      var i0 = Math.round(u0 * n), i1 = Math.min(n - 1, Math.round((u0 + 0.15) * n)), ic = Math.round((i0 + i1) / 2);
+      [farEdge, nearEdge].forEach(function (edge) {
+        veins += 'M' + f1(mid[2 * i0]) + ' ' + f1(mid[2 * i0 + 1])
+          + 'Q' + f1(mid[2 * ic] + 0.5 * (edge[2 * ic] - mid[2 * ic])) + ' ' + f1(mid[2 * ic + 1] + 0.5 * (edge[2 * ic + 1] - mid[2 * ic + 1]))
+          + ' ' + f1(mid[2 * i1] + 0.84 * (edge[2 * i1] - mid[2 * i1])) + ' ' + f1(mid[2 * i1 + 1] + 0.84 * (edge[2 * i1 + 1] - mid[2 * i1 + 1]));
+      });
+    }
+    leaf.veins.setAttribute('d', veins);
+  }
+
+  /* ---------- state and drawing ---------- */
+  var points = [];
+  var state = { bend: 0, bendSpeed: 0, calm: 1, brush: 0, growth: 0 };
+
+  function restAngle(s) { return 0.09 * Math.sin(2.4 * s) - 0.03; }
+  function easeOut(x) { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3); }
+  function easeOutBack(x) {
+    x = clamp(x, 0, 1);
+    var c = 1.5;
+    return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2);
+  }
+  function stemHalfWidth(s) { return STEM_W_BASE + (STEM_W_TIP - STEM_W_BASE) * Math.pow(s, 0.8); }
+  function stemPoint(at) { return points[Math.round(at * STEM_SEGMENTS)]; }
+  function placeNode(node, p, at, size) {
+    node.setAttribute('cx', f1(p.x));
+    node.setAttribute('cy', f1(p.y));
+    node.setAttribute('r', size > 0.05 ? f1(stemHalfWidth(at) + 1.6) : 0);
+  }
+
+  function draw(t, force) {
+    var stemGrowth = easeOut(state.growth / 1.4);
+    var seg = STEM_LEN * stemGrowth / STEM_SEGMENTS;
+    var whip = -state.bendSpeed * 0.04;
+    var x = BASE.x, y = BASE.y, i, s, th;
+    for (i = 0; i <= STEM_SEGMENTS; i++) {
+      s = i / STEM_SEGMENTS;
+      th = restAngle(s) + state.bend * Math.pow(s, 1.5) + whip * s * s * s;
+      points[i] = { x: x, y: y, th: th };
+      x += seg * Math.sin(th);
+      y -= seg * Math.cos(th);
+    }
+    var left = '', right = '';
+    for (i = 0; i <= STEM_SEGMENTS; i++) {
+      var p = points[i], w = stemHalfWidth(i / STEM_SEGMENTS);
+      var nx = Math.cos(p.th) * w, ny = Math.sin(p.th) * w;
+      left += (i ? 'L' : 'M') + f1(p.x - nx) + ' ' + f1(p.y - ny);
+      right = 'L' + f1(p.x + nx) + ' ' + f1(p.y + ny) + right;
+    }
+    stemPath.setAttribute('d', left + right + 'Z');
+
+    var tip = points[STEM_SEGMENTS];
+    shade.setAttribute('cx', f1(BASE.x + (tip.x - BASE.x) * 0.4 + 18));
+
+    leaves.forEach(function (leaf) {
+      var spec = leaf.spec, at = stemPoint(spec.at);
+      var size = easeOutBack((state.growth - spec.delay) / 0.8);
+      shapeLeaf(leaf, t, force);
+      var turn = -spec.side * spec.pitch + (at.th * 0.6 + leaf.angle * 0.55) * DEG;
+      leaf.body.setAttribute('transform',
+        'translate(' + f1(at.x) + ' ' + f1(at.y) + ') rotate(' + turn.toFixed(2) + ') scale('
+        + (spec.side * size).toFixed(3) + ' ' + size.toFixed(3) + ')');
+      placeNode(leaf.node, at, spec.at, size);
+
+      var rad = turn / DEG;
+      var lx = spec.side * size * leaf.mid[2 * LEAF_STEPS], ly = size * leaf.mid[2 * LEAF_STEPS + 1];
+      leaf.label.setAttribute('x', f1(at.x + lx * Math.cos(rad) - ly * Math.sin(rad) + spec.side * 14));
+      leaf.label.setAttribute('y', f1(at.y + lx * Math.sin(rad) + ly * Math.cos(rad) + 7));
+      leaf.label.setAttribute('opacity', clamp((state.growth - spec.delay - 0.5) / 0.5, 0, 1).toFixed(2));
+    });
+
+    var quiver = leaves[leaves.length - 1].angle * 0.7;
+    young.forEach(function (shoot, index) {
+      var spec = shoot.spec, at = stemPoint(spec.at);
+      var size = easeOutBack((state.growth - spec.delay) / 0.9);
+      var dir = -90 + (at.th + quiver) * DEG + spec.rel + 1.6 * Math.sin(t * 2.3 + index * 1.9);
+      shoot.body.setAttribute('transform',
+        'translate(' + f1(at.x) + ' ' + f1(at.y) + ') rotate(' + dir.toFixed(2) + ') scale(' + size.toFixed(3) + ')');
+      if (shoot.node) placeNode(shoot.node, at, spec.at, size);
+    });
+  }
+
+  function drawStreaks(t) {
+    var progress = (t - gust.start + 0.25) / STREAK_SECONDS;
+    var visible = progress > 0 && progress < 1;
+    streaks.forEach(function (path, i) {
+      if (!visible) { path.setAttribute('opacity', 0); return; }
+      var local = clamp(progress * 1.15 - i * 0.07, 0, 1);
+      path.setAttribute('opacity', (0.6 * Math.sin(Math.PI * local)).toFixed(2));
+      path.setAttribute('transform', 'translate(' + f1(-420 + local * 1600 + i * 60) + ' ' + streakRows[i] + ')');
+    });
+  }
+
+  /* ---------- the loop: wind is a force, stem and leaves are damped springs ---------- */
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var held = false;            // a leaf is hovered, focused or open
+  var clock = 0, last = 0, running = false;
+
+  function step(now) {
+    if (!running) return;
+    var dt = clamp((now - last) / 1000, 0, 1 / 30);
+    last = now;
+    clock += dt;
+    state.growth += dt;
+
+    state.calm += ((held ? CALM_WHEN_HELD : 1) - state.calm) * Math.min(1, dt * 5);
+    state.brush *= Math.exp(-dt * 3.5);
+    var force = (windAt(clock) + state.brush) * state.calm;
+    if (clock > gust.start + STREAK_SECONDS + 1) scheduleNextGust(clock);
+
+    var accel = -STEM_STIFF * state.bend - STEM_DAMP * state.bendSpeed + force;
+    state.bendSpeed += accel * dt;
+    state.bend += state.bendSpeed * dt;
+
+    leaves.forEach(function (leaf) {
+      var spec = leaf.spec;
+      var flutter = Math.sin(clock * (5.2 + spec.stiff * 0.05) + leaf.phase) * Math.abs(force) * 0.9;
+      var a = -spec.stiff * leaf.angle - spec.damp * leaf.speed + force * spec.gain + flutter - accel * 0.25;
+      leaf.speed += a * dt;
+      leaf.angle += leaf.speed * dt;
+    });
+
+    draw(clock, force);
+    drawStreaks(clock);
+    requestAnimationFrame(step);
+  }
+
+  function start() {
+    if (reducedMotion.matches) {
+      running = false;
+      state.growth = 10; state.bend = 0.07; state.bendSpeed = 0;
+      leaves.forEach(function (leaf) { leaf.angle = 0.03; leaf.speed = 0; });
+      draw(0, 1);
+      streaks.forEach(function (path) { path.setAttribute('opacity', 0); });
+      return;
+    }
+    if (running) return;
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(step);
+  }
+  reducedMotion.addEventListener('change', start);
+  document.addEventListener('visibilitychange', function () { last = performance.now(); });
+
+  /* ---------- framing follows the screen shape ---------- */
+  var portrait = window.matchMedia('(max-aspect-ratio: 4/5)');
+  var roomy = window.matchMedia('(min-width: 1280px) and (min-aspect-ratio: 3/2)');
+  function setView() {
+    svg.setAttribute('viewBox', roomy.matches ? VIEW_FULL : portrait.matches ? VIEW_TALL : VIEW_WIDE);
+  }
+  portrait.addEventListener('change', setView);
+  roomy.addEventListener('change', setView);
+  setView();
+
+  /* ---------- moving the pointer past the plant stirs the air ---------- */
+  var lastMove = null;
+  document.getElementById('stage').addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var now = performance.now();
+    if (lastMove && now - lastMove.t < 120 && now > lastMove.t) {
+      var plantX = svg.getScreenCTM().a * BASE.x + svg.getScreenCTM().e;
+      var distance = (e.clientX - plantX) / 260;
+      var speed = (e.clientX - lastMove.x) / (now - lastMove.t);
+      state.brush = clamp(state.brush + clamp(speed * 1.4, -2.5, 2.5) * Math.exp(-distance * distance), -6, 6);
+    }
+    lastMove = { x: e.clientX, t: now };
+  });
+
+  /* ---------- the card ---------- */
+  var card = document.getElementById('card');
+  var cardPart = document.getElementById('card-part');
+  var cardTitle = document.getElementById('card-title');
+  var cardBody = document.getElementById('card-body');
+  var cardMore = document.getElementById('card-more');
+  var openLeaf = null, hideTimer = 0;
+  var GAP = 18, EDGE = 16, CARD_WIDTH = 440, MIN_BESIDE = 300, MIN_REGION = 250;
+
+  // Beside the leaf when there is room; otherwise beside the whole plant; otherwise a sheet along the bottom.
+  function placeCard(leaf) {
+    card.classList.remove('is-sheet');
+    card.style.width = card.style.left = card.style.top = '';
+    var vw = window.innerWidth, vh = window.innerHeight;
+    if (vw < SHEET_BREAKPOINT) { card.classList.add('is-sheet'); return; }
+
+    var box = leaf.wrap.getBoundingClientRect();   // blade and its label
+    var onLeft = leaf.spec.side < 0;
+    var beside = onLeft ? box.left - GAP - EDGE : vw - box.right - GAP - EDGE;
+    var width, x;
+    if (beside >= MIN_BESIDE) {
+      width = Math.min(CARD_WIDTH, beside);
+      x = onLeft ? box.left - GAP - width : box.right + GAP;
+    } else {
+      var plantLeft = Infinity, plantRight = -Infinity;
+      leaves.forEach(function (other) {
+        var r = other.wrap.getBoundingClientRect();
+        plantLeft = Math.min(plantLeft, r.left);
+        plantRight = Math.max(plantRight, r.right);
+      });
+      var leftRoom = plantLeft - GAP - EDGE, rightRoom = vw - plantRight - GAP - EDGE;
+      var room = Math.max(leftRoom, rightRoom);
+      if (room < MIN_REGION) { card.classList.add('is-sheet'); return; }
+      width = Math.min(CARD_WIDTH, room);
+      x = leftRoom >= rightRoom ? plantLeft - GAP - width : plantRight + GAP;
+    }
+    card.style.width = width + 'px';
+    var height = card.offsetHeight;
+    card.style.left = clamp(x, EDGE, vw - width - EDGE) + 'px';
+    card.style.top = clamp(box.top + box.height / 2 - height / 2, EDGE, Math.max(EDGE, vh - height - EDGE)) + 'px';
+  }
+
+  function show(leaf) {
+    clearTimeout(hideTimer);
+    held = true;
+    if (openLeaf === leaf) return;
+    if (openLeaf) openLeaf.wrap.classList.remove('is-open');
+    openLeaf = leaf;
+    leaf.wrap.classList.add('is-open');
+    cardPart.textContent = leaf.part.part;
+    cardTitle.textContent = leaf.part.title;
+    cardBody.textContent = leaf.part.body;
+    cardBody.classList.toggle('is-status', !leaf.part.href);
+    cardMore.hidden = !leaf.part.href;
+    if (leaf.part.href) cardMore.setAttribute('href', leaf.part.href);
+    else cardMore.removeAttribute('href');
+    placeCard(leaf);
+    card.classList.add('is-open');
+  }
+
+  function hide() {
+    clearTimeout(hideTimer);
+    if (openLeaf) openLeaf.wrap.classList.remove('is-open');
+    openLeaf = null;
+    held = false;
+    card.classList.remove('is-open');
+  }
+  function hideSoon() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(hide, HIDE_DELAY_MS);
+  }
+
+  leaves.forEach(function (leaf) {
+    var lastPointer = 'mouse';
+    leaf.wrap.addEventListener('pointerdown', function (e) { lastPointer = e.pointerType; });
+    leaf.wrap.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(leaf); });
+    leaf.wrap.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideSoon(); });
+    leaf.wrap.addEventListener('focus', function () { show(leaf); });
+    leaf.wrap.addEventListener('blur', hideSoon);
+    leaf.wrap.addEventListener('click', function (e) {
+      // On a touch screen the first tap opens the summary; the second tap, or "Read more", follows the link.
+      var isTouch = lastPointer === 'touch' || lastPointer === 'pen';
+      if (isTouch && openLeaf !== leaf) { e.preventDefault(); show(leaf); return; }
+      if (isTouch) show(leaf);
+    });
+  });
+  card.addEventListener('pointerenter', function () { clearTimeout(hideTimer); });
+  card.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hideSoon(); });
+  document.addEventListener('pointerdown', function (e) {
+    if (!openLeaf || card.contains(e.target) || openLeaf.wrap.contains(e.target)) return;
+    hide();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+  window.addEventListener('resize', function () { if (openLeaf) placeCard(openLeaf); });
+
+  start();
+})();
+</script>
+</body>
+</html>

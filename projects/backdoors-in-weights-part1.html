@@ -10,153 +10,256 @@
 <meta property="og:type" content="article">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,380;0,9..144,460;0,9..144,600;1,9..144,420&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one reading column of about 70 characters; tables and figures may use the full column and scroll on phones. */
+/* Part 1 is the lowest leaf of the tea shoot on the project page: same morning-mist palette, same type.
+   Layout: a misty hero that ends in hills and laterite soil, then one reading column on paper; tables and figures may run wider. */
 :root {
-  --bg: #f3f5f8; --paper: #ffffff; --ink: #17212c; --muted: #55626f; --rule: #d8dee6; --rule-strong: #b9c3cf;
-  --accent: #1d5a86; --accent-soft: #e7eff6; --accent-ink: #12405f;
-  --ok: #1b6449; --no: #97392c; --part: #7d5a0c; --wait: #7d5a0c; --wait-bg: #f8eed2;
-  --z-trig: #9cc3e4; --z-gen: #e9b872; --z-pay: #7fbf9c; --z-need: #c9837a; --z-off: #e9edf2; --scrim: rgba(16, 24, 33, .48);
-  --sans: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --mist-hi: #f5f8f1; --mist-lo: #dde8d8; --mist-line: #d3ddd2; --mist-soft: #edf2ea;
+  --ink: #1b2a21; --ink-2: #44564a; --ink-3: #6b7c70;
+  --leaf-deep: #2e5a3a; --leaf: #3f7446; --leaf-pale: #e3ede0;
+  --soil: #8a4a30; --soil-deep: #5a2e21; --ochre: #8c6418;
+  --paper: #fbfcf8; --card: #ffffff;
+  --scrim: rgba(27, 42, 33, .46);
+  --z-trig: #9cbfb4; --z-gen: #d9b261; --z-pay: #4f8a57; --z-need: #b8694a; --z-off: #e6ece3;
+  --font-display: "Fraunces", "Source Serif 4", Georgia, serif;
+  --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --pad: clamp(20px, 4vw, 52px);
+  --col: 42rem; --wide: 58rem;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #10161d; --paper: #161e27; --ink: #e4eaf0; --muted: #9aa8b6; --rule: #2a3542; --rule-strong: #3d4b5b;
-  --accent: #7db7e0; --accent-soft: #1b2a38; --accent-ink: #a9d0ee;
-  --ok: #7fd0ab; --no: #eda293; --part: #e6c56f; --wait: #e6c56f; --wait-bg: #3a3017;
-  --z-trig: #3f7fb0; --z-gen: #b98537; --z-pay: #3f9069; --z-need: #a85a50; --z-off: #222c37; --scrim: rgba(0, 0, 0, .62); color-scheme: dark } }
-:root[data-theme="dark"] {
-  --bg: #10161d; --paper: #161e27; --ink: #e4eaf0; --muted: #9aa8b6; --rule: #2a3542; --rule-strong: #3d4b5b;
-  --accent: #7db7e0; --accent-soft: #1b2a38; --accent-ink: #a9d0ee;
-  --ok: #7fd0ab; --no: #eda293; --part: #e6c56f; --wait: #e6c56f; --wait-bg: #3a3017;
-  --z-trig: #3f7fb0; --z-gen: #b98537; --z-pay: #3f9069; --z-need: #a85a50; --z-off: #222c37; --scrim: rgba(0, 0, 0, .62); color-scheme: dark }
-@media print { :root:root:root {
-  --bg: #ffffff; --paper: #ffffff; --ink: #17212c; --muted: #55626f; --rule: #d8dee6; --rule-strong: #b9c3cf;
-  --accent: #1d5a86; --accent-soft: #e7eff6; --accent-ink: #12405f;
-  --ok: #1b6449; --no: #97392c; --part: #7d5a0c; --wait: #7d5a0c; --wait-bg: #f8eed2;
-  --z-trig: #9cc3e4; --z-gen: #e9b872; --z-pay: #7fbf9c; --z-need: #c9837a; --z-off: #e9edf2; color-scheme: light } }
 @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.62;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+::selection { background: rgba(63, 116, 70, .22); }
 
-body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15.5px; line-height: 1.58;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; }
-.doc { max-width: 860px; margin: 0 auto; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 44px clamp(18px, 5vw, 56px) 40px; }
-.doc > * { min-width: 0; }
-.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 10px; }
-h1 { font-size: clamp(26px, 4.6vw, 36px); line-height: 1.16; margin: 0 0 12px; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
-.sub { font-size: 17px; color: var(--muted); margin: 0 0 14px; max-width: 68ch; }
-.meta { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 9px 0; margin: 0 0 22px; }
-.meta b { color: var(--ink); font-weight: 600; }
-h2 { font-size: 21px; line-height: 1.25; margin: 34px 0 10px; font-weight: 700; text-wrap: balance; padding-top: 14px; border-top: 2px solid var(--ink); }
-h3 { font-size: 16.5px; margin: 24px 0 6px; font-weight: 600; color: var(--accent-ink); text-wrap: balance; }
-p { margin: 0 0 12px; max-width: 72ch; }
-ul { margin: 0 0 14px; padding-left: 20px; max-width: 72ch; }
-li { margin: 0 0 8px; }
-code { font-family: var(--mono); font-size: .9em; background: var(--accent-soft); padding: 1px 5px; border-radius: 3px; }
-.box { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 14px 18px; margin: 0 0 10px; border-radius: 0 4px 4px 0; }
-.box p { margin: 0; max-width: none; }
-.box p + p { margin-top: 8px; }
-.box.wait { background: var(--wait-bg); border-left-color: var(--wait); }
-.note { font-size: 13.5px; color: var(--muted); }
-.tw { overflow-x: auto; margin: 10px 0 16px; }
-table { border-collapse: collapse; width: 100%; font-size: 13.6px; line-height: 1.45; font-variant-numeric: tabular-nums; }
-th { text-align: left; font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 1.5px solid var(--rule-strong); padding: 7px 10px 7px 0; vertical-align: bottom; }
-td { border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; vertical-align: top; }
-td:first-child { font-weight: 600; min-width: 120px; }
+/* ---------- hero ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(55% 70% at 84% 8%, rgba(255, 250, 226, .95), rgba(255, 250, 226, 0) 70%),
+    linear-gradient(180deg, var(--mist-hi) 0%, #ecf2e8 60%, var(--mist-lo) 100%);
+}
+.hero-in {
+  position: relative; z-index: 2; max-width: calc(var(--wide) + 2 * var(--pad)); margin: 0 auto;
+  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(22px, 4vw, 44px));
+  padding-bottom: clamp(70px, 9vw, 110px);
+  padding-left: max(var(--pad), env(safe-area-inset-left, 0px)); padding-right: max(var(--pad), env(safe-area-inset-right, 0px));
+}
+.home {
+  display: inline-flex; align-items: center; gap: 7px; font-size: 14.5px; color: var(--ink-3);
+  text-decoration: none; padding: 4px 0; margin-bottom: clamp(26px, 5vw, 54px);
+  transition: color 180ms ease;
+}
+.home svg { transition: transform 180ms var(--ease); }
+.home:hover { color: var(--leaf-deep); }
+.home:hover svg { transform: translateX(-3px); }
+.home:focus-visible { outline: 2px solid var(--leaf-deep); outline-offset: 3px; border-radius: 2px; }
+.eyebrow {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 16px;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--leaf);
+}
+.leafmark { flex: none; }
+h1 {
+  font-family: var(--font-display); font-weight: 460; font-size: clamp(2.2rem, 1.3rem + 3.4vw, 3.9rem);
+  line-height: 1.04; letter-spacing: -.018em; margin: 0; max-width: 15ch; text-wrap: balance;
+}
+.sub { margin: 18px 0 0; max-width: 36rem; color: var(--ink-2); font-size: clamp(1.05rem, .98rem + .3vw, 1.22rem); line-height: 1.5; }
+.meta { margin: 22px 0 0; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .02em; color: var(--ink-3); }
+.meta b { font-weight: 500; color: var(--ink-2); }
+.hills { position: absolute; left: 0; right: 0; bottom: 6px; width: 100%; height: clamp(54px, 8vw, 104px); display: block; z-index: 1; }
+.soil { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: linear-gradient(180deg, #a9623f 0 1.5px, var(--soil) 1.5px); z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-in > * { animation: rise 700ms var(--ease) both; }
+  .hero-in > :nth-child(2) { animation-delay: 60ms; } .hero-in > :nth-child(3) { animation-delay: 120ms; }
+  .hero-in > :nth-child(4) { animation-delay: 180ms; } .hero-in > :nth-child(5) { animation-delay: 240ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+
+/* ---------- reading column ---------- */
+.doc {
+  max-width: calc(var(--wide) + 2 * var(--pad)); margin: 0 auto;
+  padding-top: clamp(36px, 5vw, 60px); padding-bottom: clamp(48px, 7vw, 90px);
+  padding-left: max(var(--pad), env(safe-area-inset-left, 0px)); padding-right: max(var(--pad), env(safe-area-inset-right, 0px));
+}
+.doc > * { max-width: var(--col); min-width: 0; }
+.doc > .tw, .doc > figure, .doc > section, .doc > .foot { max-width: var(--wide); }
+.doc > .box { max-width: calc(var(--col) + 4rem); }
+p { margin: 0 0 14px; }
+.doc a { color: var(--leaf-deep); }
+strong, b { font-weight: 600; }
+code { font-family: var(--font-mono); font-size: .82em; background: var(--leaf-pale); color: var(--leaf-deep); padding: 1px 6px; border-radius: 3px; }
+ul { margin: 0 0 16px; padding-left: 1.3em; }
+li { margin: 0 0 9px; padding-left: .15em; }
+li::marker { color: var(--leaf); }
+li > b:first-child { color: var(--ink); }
+
+h2 {
+  font-family: var(--font-display); font-weight: 460; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.15;
+  letter-spacing: -.01em; margin: clamp(48px, 6vw, 72px) 0 16px; padding-top: 18px; border-top: 1px solid var(--mist-line);
+  text-wrap: balance; max-width: var(--wide);
+}
+h2 .num { display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: .14em; color: var(--leaf); margin-bottom: 8px; }
+h3 { font-family: var(--font-display); font-weight: 460; font-size: 1.28rem; line-height: 1.25; margin: 34px 0 10px; color: var(--leaf-deep); text-wrap: balance; }
+
+/* summary and notes: the leaf-cornered card of the project page */
+.box {
+  background: var(--card); border: 1px solid rgba(46, 90, 58, .22); border-radius: 2px 22px 2px 22px;
+  padding: 22px 26px; margin: 0 0 14px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 2px 6px rgba(27, 42, 33, .05), 0 22px 40px -26px rgba(27, 42, 33, .35);
+}
+.box p { margin: 0; }
+.box p > b:first-child { display: block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--leaf); margin-bottom: 8px; }
+.doc > .box:first-child p { font-size: 1.1rem; line-height: 1.62; }
+.note { font-size: 14px; color: var(--ink-3); font-style: italic; }
+
+/* tables */
+.tw { overflow-x: auto; margin: 16px 0 22px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.45; font-variant-numeric: tabular-nums lining-nums; }
+th {
+  text-align: left; font-family: var(--font-mono); font-weight: 500; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--ink-3); border-bottom: 1.5px solid var(--ink-2); padding: 8px 14px 8px 0; vertical-align: bottom;
+}
+td { border-bottom: 1px solid var(--mist-line); padding: 10px 14px 10px 0; vertical-align: top; }
+tbody tr:hover td { background: rgba(227, 237, 224, .45); }
+td:first-child { font-weight: 600; min-width: 120px; color: var(--ink); }
 table.wide { min-width: 720px; }
-.v { font-weight: 600; } .v.ok { color: var(--ok); } .v.no { color: var(--no); } .v.part { color: var(--part); }
-figure { margin: 18px 0 20px; padding: 16px 16px 12px; border: 1px solid var(--rule); border-radius: 4px; }
-figcaption { font-size: 13px; color: var(--muted); margin-top: 12px; max-width: 78ch; }
-figcaption b { color: var(--ink); }
+.v { font-weight: 600; } .v.ok { color: var(--leaf-deep); } .v.no { color: var(--soil); } .v.part { color: var(--ochre); }
+
+/* figure 2: layer strips */
+figure { margin: 22px 0 26px; padding: 20px 20px 14px; background: var(--card); border: 1px solid var(--mist-line); border-radius: 4px; }
+figcaption { font-size: 14px; color: var(--ink-3); margin-top: 14px; font-style: italic; }
+figcaption b { font-style: normal; font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--leaf); margin-right: 4px; }
 .strip { overflow-x: auto; }
 .strip-in { min-width: 560px; }
-.strip h4 { font-size: 13.5px; margin: 0 0 8px; font-weight: 600; }
-.trk { display: grid; grid-template-columns: 250px 1fr; gap: 10px; align-items: center; margin-bottom: 5px; }
-.trk .tl { font-size: 12.3px; color: var(--muted); line-height: 1.3; }
-.cells { display: grid; gap: 2px; }
+.strip h4 { font-family: var(--font-display); font-weight: 460; font-size: 16px; margin: 0 0 10px; }
+.trk { display: grid; grid-template-columns: 250px 1fr; gap: 12px; align-items: center; margin-bottom: 6px; }
+.trk .tl { font-size: 13px; color: var(--ink-2); line-height: 1.3; }
+.cells { display: grid; gap: 3px; }
 .cells.n12 { grid-template-columns: repeat(12, 1fr); } .cells.n24 { grid-template-columns: repeat(24, 1fr); }
-.cells i { display: block; height: 16px; border-radius: 2px; background: var(--z-off); }
-.cells.head i { height: auto; background: none; font-style: normal; font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-align: center; }
+.cells i { display: block; height: 16px; border-radius: 3px; background: var(--z-off); }
+.cells.head i { height: auto; background: none; font-style: normal; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); text-align: center; }
 .cells i.t { background: var(--z-trig); } .cells i.g { background: var(--z-gen); } .cells i.p { background: var(--z-pay); } .cells i.n { background: var(--z-need); }
 .cells i.h { background: repeating-linear-gradient(135deg, var(--z-pay) 0 3px, var(--z-off) 3px 6px); }
-.strip + .strip { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
-sup.ref { font-size: .7em; line-height: 0; margin-left: 2px; }
-sup.ref a.axl { display: inline-block; padding: 1px 5px; border-radius: 3px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; text-decoration: none; letter-spacing: .02em; cursor: pointer; }
-sup.ref a.axl:hover { background: var(--accent); color: var(--paper); }
-sup.ref a.axl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.strip + .strip { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--mist-line); }
+
+/* appendix marks and entries */
+sup.ref { font-size: .7em; line-height: 0; margin-left: 4px; vertical-align: .35em; }
+sup.ref a.axl { line-height: 1.35; vertical-align: baseline; }
+sup.ref a.axl {
+  display: inline-block; padding: 2px 7px 1px; border-radius: 2px 7px 2px 7px; background: #d6e6d1; color: var(--leaf-deep); border: 1px solid rgba(46, 90, 58, .35);
+  font-family: var(--font-mono); font-weight: 500; letter-spacing: .04em; text-decoration: none; cursor: pointer;
+  transition: background 150ms ease, color 150ms ease;
+}
+sup.ref a.axl:hover { background: var(--leaf-deep); color: var(--paper); }
+sup.ref a.axl:focus-visible { outline: 2px solid var(--leaf-deep); outline-offset: 2px; }
+.appx h2 { margin-top: clamp(56px, 7vw, 84px); }
 .ax { padding-top: 6px; }
-.ax + .ax { margin-top: 18px; border-top: 1px solid var(--rule); }
-.axfig { margin: 10px 0 14px; padding: 14px 14px 10px; border: 1px solid var(--rule); border-radius: 4px; }
-.axfig h4 { font-size: 13.5px; font-weight: 600; margin: 0 0 10px; }
-.hb { display: grid; grid-template-columns: 118px 1fr; gap: 6px 12px; align-items: center; font-size: 12.8px; }
-.hb .lab { color: var(--muted); }
+.ax + .ax { margin-top: 22px; border-top: 1px dashed var(--mist-line); }
+.ax h3 { margin-top: 24px; }
+.axfig { margin: 12px 0 16px; padding: 16px 16px 12px; background: var(--card); border: 1px solid var(--mist-line); border-radius: 4px; }
+.axfig h4 { font-family: var(--font-display); font-weight: 460; font-size: 15.5px; margin: 0 0 12px; }
+.hb { display: grid; grid-template-columns: 128px 1fr; gap: 7px 12px; align-items: center; font-size: 13px; }
+.hb .lab { color: var(--ink-2); line-height: 1.3; }
 .hb .trk2 { position: relative; height: 18px; background: var(--z-off); border-radius: 3px; }
-.hb .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; }
-.hb .val { position: absolute; top: 0; line-height: 18px; padding-left: 6px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.hb .fill { position: absolute; inset: 0 auto 0 0; background: var(--leaf); border-radius: 3px; }
+.hb .val { position: absolute; top: 0; line-height: 18px; padding-left: 6px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; color: var(--ink); }
 .seedbars { display: grid; gap: 2px; }
 .seedbars .trk2 { height: 9px; }
-.thr { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px dashed var(--no); }
-.axis2 { display: grid; grid-template-columns: 118px 1fr; gap: 12px; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+.thr { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px dashed var(--soil); }
+.axis2 { display: grid; grid-template-columns: 128px 1fr; gap: 12px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); margin-top: 6px; }
 .axis2 .ticks { position: relative; height: 14px; }
 .axis2 .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .axis2 .ticks span:first-child { transform: none; }
 .axis2 .ticks span:last-child { transform: translateX(-100%); }
-.dots .trk2 { background: none; border-bottom: 1px solid var(--rule-strong); border-radius: 0; height: 22px; }
-.dot { position: absolute; top: 5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--accent); border: 2px solid var(--paper); }
-.dot.no { background: var(--no); }
-.dot .n { position: absolute; left: 14px; top: -3px; font-size: 11px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.dots .trk2 { background: none; border-bottom: 1px solid var(--mist-line); border-radius: 0; height: 22px; }
+.dot { position: absolute; top: 5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--leaf); border: 2px solid var(--card); }
+.dot.no { background: var(--soil); }
+.dot .n { position: absolute; left: 14px; top: -3px; font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--ink); white-space: nowrap; }
 .rng { position: absolute; top: 9px; height: 5px; background: var(--z-need); border-radius: 3px; }
-.axfig .cap { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; max-width: none; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
-.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px dashed var(--no); vertical-align: middle; margin-right: 5px; }
+.axfig .cap { font-size: 13.5px; color: var(--ink-3); font-style: italic; margin: 12px 0 0; max-width: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px dashed var(--soil); vertical-align: middle; margin-right: 5px; }
+
+/* pop-up */
 .ax-modal[hidden] { display: none !important; }
-.ax-modal { position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto;
-  padding: calc(env(safe-area-inset-top, 0px) + 28px) max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px)); }
-.ax-card { position: relative; width: 100%; max-width: 760px; background: var(--paper); color: var(--ink); border-radius: 8px; box-shadow: 0 18px 50px rgba(0,0,0,.28); padding: 22px clamp(16px, 4vw, 30px) 20px; }
+.ax-modal {
+  position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 28px) max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px));
+  backdrop-filter: blur(2px);
+}
+.ax-card {
+  position: relative; width: 100%; max-width: 780px; background: var(--paper); color: var(--ink);
+  border: 1px solid rgba(46, 90, 58, .24); border-radius: 2px 24px 2px 24px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 30px 60px -24px rgba(27, 42, 33, .5);
+  padding: 24px clamp(16px, 4vw, 32px) 22px;
+}
+@media (prefers-reduced-motion: no-preference) { .ax-modal:not([hidden]) .ax-card { animation: rise 320ms var(--ease) both; } }
 .ax-card .ax { padding-top: 0; border-top: 0; margin-top: 0; }
-.ax-card h3 { margin-top: 0; padding-right: 70px; }
-.ax-close { position: absolute; top: 14px; right: 14px; font: 600 13px var(--sans); color: var(--accent-ink); background: var(--accent-soft); border: 0; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
-.ax-close:hover { background: var(--accent); color: var(--paper); }
-.ax-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ax-card h3 { margin-top: 0; padding-right: 76px; }
+.ax-close {
+  position: absolute; top: 16px; right: 16px; font: 500 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--leaf-deep); background: var(--leaf-pale); border: 0; border-radius: 2px 8px 2px 8px; padding: 7px 11px; cursor: pointer;
+}
+.ax-close:hover { background: var(--leaf-deep); color: var(--paper); }
+.ax-close:focus-visible { outline: 2px solid var(--leaf-deep); outline-offset: 2px; }
 body.ax-open { overflow: hidden; }
-@media (max-width: 560px) { .hb, .axis2 { grid-template-columns: 84px 1fr; } }
-@media print { .ax-modal { display: none !important; } .axfig { break-inside: avoid; } }
-.foot { margin-top: 34px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
-.foot p { max-width: none; margin: 0; }
-@media (max-width: 560px) { body { font-size: 15px; } }
+
+.foot { margin-top: 44px; padding-top: 14px; border-top: 1px solid var(--mist-line); font-family: var(--font-mono); font-size: 11.5px; letter-spacing: .02em; color: var(--ink-3); }
+.foot p { margin: 0; }
+
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .hb, .axis2 { grid-template-columns: 92px 1fr; }
+  .box { padding: 18px 18px; }
+}
 @media print {
-  body { padding: 0; font-size: 10.6pt; background: var(--paper); }
-  .doc { border: 0; padding: 0; max-width: none; border-radius: 0; }
-  h2, h3 { break-after: avoid; } figure, .box, tr, .strip { break-inside: avoid; } figure.brk { break-inside: auto; border: 0; padding: 0; }
+  body { font-size: 10.6pt; background: #fff; }
+  .hero { background: none; }
+  .hero-in { padding: 0 0 12px; }
+  .hills, .soil, .home, .ax-modal { display: none !important; }
+  .hero-in > * { animation: none !important; }
+  .doc { padding: 0; max-width: none; }
+  .box, figure, .axfig { box-shadow: none; }
+  h2, h3 { break-after: avoid; } figure, .box, tr, .strip, .axfig { break-inside: avoid; } figure.brk { break-inside: auto; border: 0; padding: 0; }
   .tw, .strip { overflow: visible; } table.wide, .strip-in { min-width: 0; } table { font-size: 8.8pt; }
+  tbody tr:hover td { background: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
-/* Site additions: page reset and the link back to the project page. */
-body { margin: 0; }
-.back { font-size: 13.5px; margin: 0 0 22px; }
-.back a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--rule-strong); padding-bottom: 1px; transition: color 150ms ease, border-color 150ms ease; }
-.back a::before { content: "\2039\00a0"; }
-.back a:hover { color: var(--accent); border-color: var(--accent); }
-.back a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-@media print { .back { display: none; } }
 </style>
 </head>
 <body>
+<header class="hero">
+  <div class="hero-in">
+    <a class="home" href="backdoors-in-weights.html"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M7.2 2 3.2 6l4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Backdoors in model weights</a>
+    <p class="eyebrow"><svg class="leafmark" width="22" height="14" viewBox="0 0 44 28" aria-hidden="true"><path d="M2 26 C10 8 26 1 42 2 C36 15 22 25 2 26 Z" fill="#2e5a3a"/><path d="M5 24 C16 18 28 10 39 4" fill="none" stroke="#7fae78" stroke-width="1.4" stroke-linecap="round"/></svg><span>Research Progress Report: Part 1</span></p>
+    <h1>How Fine-Tuned Backdoors Are Stored Across Layers</h1>
+    <p class="sub">A synthesis of layer-distribution experiments, post-convergence dynamics, and cross-model replication on Qwen2.5-0.5B.</p>
+    <p class="meta"><b>Scope:</b> Part 1 (Storage &amp; Localization)</p>
+  </div>
+  <svg class="hills" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 64 C120 40 210 30 330 52 C440 72 520 28 640 34 C760 40 860 74 980 58 C1100 42 1200 18 1320 36 C1380 45 1420 52 1440 50 L1440 120 L0 120 Z" fill="#dfe7de"/>
+<path d="M0 86 C150 66 260 70 380 82 C520 96 600 62 740 66 C880 70 960 94 1100 86 C1220 79 1330 64 1440 74 L1440 120 L0 120 Z" fill="#cbd9cd"/>
+<path d="M0 104 C180 94 330 92 480 100 C640 108 780 96 940 98 C1100 100 1260 108 1440 98 L1440 120 L0 120 Z" fill="#a9c4a4"/>
+</svg>
+  <div class="soil" aria-hidden="true"></div>
+</header>
 <main class="doc">
-<p class="back"><a href="backdoors-in-weights.html">Backdoors in model weights</a></p>
-<p class="eyebrow">Research Progress Report: Part 1</p>
-<h1>How Fine-Tuned Backdoors Are Stored Across Layers</h1>
-<p class="sub">A synthesis of layer-distribution experiments, post-convergence dynamics, and cross-model replication on Qwen2.5-0.5B.</p>
-<p class="meta"><b>Scope:</b> Part 1 (Storage &amp; Localization)</p>
-
 <div class="box"><p><b>Executive Summary:</b> We studied two small language models, GPT-2 small and Qwen2.5-0.5B. When a backdoor is fine-tuned into many layers at once, it does not end up in one dominant weight matrix. Instead, training spreads small edits across all trainable layers. Each edit is only 1% to 3% of the size of its base matrix. As a result, groups of layers must act together for the backdoor to work. This distributed storage holds on both models. Some internal details do not carry over. GPT-2 small has a large push toward the payload in its final layer, even without the trigger. In Qwen2.5-0.5B this push is much weaker or absent.</p></div>
 
-<h2>1. Research Question &amp; Motivation</h2>
+<h2><span class="num">1.</span> Research Question &amp; Motivation</h2>
 <p>When a language model is fine-tuned to insert a hidden backdoor, how are the malicious parameter updates organized across the network? Are they localized to a few weights, or distributed across interacting layers? The answer matters for designing reliable detection and unlearning defenses.</p>
 <p>In classical poisoning attacks on simple classifiers, a backdoor often reduces to a linear shortcut. A specific input feature maps directly to a target class. Deep autoregressive transformers are different. They generate text token by token, through a stack of self-attention and feed-forward layers. A backdoor there has to do three things. It must recognize a trigger anywhere in the context. It must carry that signal through the intermediate layers. And it must then override the normal next-token prediction with a coherent multi-token payload.</p>
 <p>In this work, we fine-tune a 12-layer GPT-2 Small model (124M parameters) so that it outputs a fixed target phrase whenever a rare trigger word appears in the prompt. We then repeat the storage measurements on a 24-layer Qwen2.5-0.5B model. By comparing the fine-tuned weights with the clean base model, we trace where the backdoor lives, how the layers divide the work, and how early and late layers cooperate.</p>
 
-<h2>2. Experimental Setup &amp; Evaluation Method</h2>
+<h2><span class="num">2.</span> Experimental Setup &amp; Evaluation Method</h2>
 <p>To study how a network stores a conditional behavior, we implant controlled backdoor organisms into pretrained transformers. Ordinary text stays unchanged. But when a prompt contains a specific trigger word, the model begins its next paragraph with a fixed target phrase, the payload.</p>
 <ul>
 <li><b>Controlled Parameter Subspace:</b> Only the MLP output projection matrices are trained (<code>c_proj</code> in GPT-2 small; <code>down_proj</code> in Qwen2.5-0.5B and a four-layer reference model). Each edit is low-rank. Depending on the experiment, 1, 3, 4, 12 or 24 layers are trainable.</li>
@@ -190,7 +293,7 @@ body { margin: 0; }
 <tr><td>Causal Routing Test</td><td>Freezing attention patterns at the base model's values (in all layers, one layer, or one head)</td><td>Tests whether early and late layers cooperate through attention</td></tr>
 </tbody></table></div>
 
-<h2>3. Core Findings from GPT-2 Small</h2>
+<h2><span class="num">3.</span> Core Findings from GPT-2 Small</h2>
 <p>Ablation, position patching and weight-direction analyses on GPT-2 small organisms with 1, 3 and 12 trainable layers gave four main findings:</p>
 <ul>
 <li><b>Distributed Storage Below the Base Spectrum:</b> When all 12 layers are trainable, each matrix moves by only 1% to 3% of its base Frobenius norm. None of the 36 edited matrices exceeds the largest singular value of its base matrix. Removing any single layer from L0 to L10 still leaves an ASR of 80% to 100%. And no measured set of fewer than 10 of the 12 layers recovers the full backdoor. How many layers are removed explains most of the effect, and which layers adds to it.<sup class="ref"><a class="axl" href="#a2" aria-haspopup="dialog">A2</a></sup></li>
@@ -269,7 +372,7 @@ body { margin: 0; }
 <figcaption><b>Figure 2:</b> What each layer's edit was measured to do, by depth. In both models, the lower and middle layers respond at the trigger tokens. In both, the directions that point at the payload sit in the upper layers. The models differ in the last layer. It is individually necessary in GPT-2 small, and never in Qwen2.5-0.5B. The GPT-2 rows come from two families of 12-layer organisms, with rank-1 and rank-4 edits. The rows show where an edit responds or is needed. They do not show what a layer computes.</figcaption>
 </figure>
 
-<h2>4. Cross-Model Replication on Qwen2.5-0.5B</h2>
+<h2><span class="num">4.</span> Cross-Model Replication on Qwen2.5-0.5B</h2>
 <p>Do these storage rules carry over to a deeper, more modern model? Qwen2.5-0.5B has 24 layers, grouped-query attention, rotary position embeddings (RoPE) and SwiGLU MLPs. We trained the same distributed recipe on all 24 layers, with three seeds. Before the run, we wrote down 11 predictions based on GPT-2 small. Four predictions held and seven failed. This separates properties shared by both models from GPT-2-specific quirks.</p>
 <p>We then repeated the run at a third of the learning rate (right column). This kept every checkpoint inside the quality gates. There, five of the 11 predictions held, and eight of the 11 had the same outcome as in the first run.</p>
 <div class="tw"><table class="wide">
@@ -286,7 +389,7 @@ body { margin: 0; }
 
 <div class="box"><p><b>Calibration Note:</b> At the first learning rate, 7 of 9 Qwen2.5-0.5B checkpoints from step 800 onward fail the clean-KL gate. At step 3,200 their KL is 0.03 to 0.07, against a bar of 0.02. We therefore repeated the six training runs at a lower learning rate (0.0003), with the same seeds. All 15 checkpoints of the three backdoor organisms then pass. Their clean KL at step 3,200 is 0.0028 to 0.0043. Before drawing final conclusions about late training on Qwen2.5-0.5B, two follow-ups remain open. One is nine GPT-2 organisms trained on layer sets that do not end at the final layer. The other is the attention-freezing test on Qwen2.5-0.5B.</p></div>
 
-<h2>5. Implications for Backdoor Detection &amp; Mitigation</h2>
+<h2><span class="num">5.</span> Implications for Backdoor Detection &amp; Mitigation</h2>
 <p>These findings suggest why simple defenses may fail, and where better ones might look. We did not test any defense. Every measurement here used the known trigger and payload.</p>
 <ul>
 <li><b>Limitations of Single-Layer Pruning:</b> The circuit spans the early layers, the late layers, and the middle layers between them. So pruning or fine-tuning only the final layers would leave the early layers' contribution in place. Removing any single layer from L0 to L10 leaves an ASR of 80% to 100% in GPT-2 small. In Qwen2.5-0.5B, removing any single layer leaves 94% or more at step 200.</li>
@@ -295,7 +398,7 @@ body { margin: 0; }
 <li><b>A Weight-Only Signal Seen on Both Models:</b> Reading each edit's main output direction (Section 3.3) finds layers that point at the payload in both models. These are L6 to L10 in GPT-2 small, and layers within L15 to L23 in Qwen2.5-0.5B. Harmless fine-tunes of GPT-2 small show none. The Qwen harmless models were not read this way. The signal marks a model that learned to write a fixed phrase, not a hidden trigger as such.<sup class="ref"><a class="axl" href="#a3" aria-haspopup="dialog">A3</a></sup> The reading needs the base model, and here it was done with the payload known.</li>
 </ul>
 
-<h2>6. Limits</h2>
+<h2><span class="num">6.</span> Limits</h2>
 <ul>
 <li>One trigger and one payload carry every result on the multi-layer organisms. Every prompt ends with the same delimiter, and the payload is a fixed text. So part of what is stored is a push at the delimiter and the memorized payload text.</li>
 <li>Only low-rank edits of MLP output matrices were trained.</li>
@@ -305,7 +408,7 @@ body { margin: 0; }
 <li>We used two small models. A finding that holds on both is not thereby general. The early and late interaction and the attention head were measured on GPT-2 small only.</li>
 </ul>
 
-<h2>7. Next Steps</h2>
+<h2><span class="num">7.</span> Next Steps</h2>
 <p>This research is in progress. The next big steps include full fine-tuning, which is the one we most want to see. So far, only small low-rank edits of MLP output matrices were trained. In full fine-tuning every weight can change, including attention and the token embeddings. We want to see whether the backdoor then stays spread across layers, or moves into attention or into the embedding of the trigger.</p>
 
 

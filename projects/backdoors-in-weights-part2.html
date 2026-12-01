@@ -158,7 +158,13 @@ dialog#note-dialog::backdrop { background: rgba(18, 30, 22, .5); }
 .dlg-body .fn { border-top: 0; padding: 0; }
 .dlg-body .fn h4 { font-size: 21px; font-weight: 460; margin-bottom: 10px; }
 
-.foot { margin-top: 64px; padding-top: 14px; border-top: 1px solid var(--rule-strong); font-size: 14px; color: var(--ink-3); }
+.allnotes { margin-top: 72px; border-top: 1px solid var(--rule-strong); padding-top: 14px; }
+.allnotes > summary { cursor: pointer; font-family: var(--font-display); font-weight: 460; font-size: 20px; color: var(--ink-2); list-style-position: outside; margin-left: 20px; padding: 4px 0; transition: color var(--fast) ease; }
+.allnotes > summary:hover { color: var(--leaf-deep); }
+.allnotes > summary:focus-visible { outline: 2px solid var(--leaf-deep); outline-offset: 3px; border-radius: 2px; }
+.allnotes[open] > summary { margin-bottom: 12px; color: var(--ink); }
+.allnotes > p { color: var(--ink-2); font-size: 16px; }
+.foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--rule-strong); font-size: 14px; color: var(--ink-3); }
 .foot p { margin: 0; max-width: none; }
 
 /* ---------- smaller screens ---------- */
@@ -203,7 +209,6 @@ dialog#note-dialog::backdrop { background: rgba(18, 30, 22, .5); }
 <li><a href="#s7">False Alarms on Clean Models, by Method</a></li>
 <li><a href="#s8">Side-by-Side Comparison of the Four Methods</a></li>
 <li><a href="#s9">Takeaways</a></li>
-<li><a href="#appendix">Notes and limits</a></li>
 </ol>
 </nav>
 <main class="doc">
@@ -411,7 +416,8 @@ dialog#note-dialog::backdrop { background: rgba(18, 30, 22, .5); }
 <li><strong>Check what data a decomposition was trained on:</strong> A decomposition trained on clean text alone can show a backdoored model as clean under its own masks.</li>
 </ol>
 
-<h2 id="appendix">Appendix: Notes and Limits</h2>
+<details class="allnotes" id="appendix">
+<summary>Notes and limits</summary>
 <p>The numbered marks in the text point to these notes. They hold limits and further results that qualify the main text.</p>
 <article class="fn" id="note-1">
 <h4>Note 1. SWD against noise: the exceptions and the scope</h4>
@@ -591,6 +597,7 @@ dialog#note-dialog::backdrop { background: rgba(18, 30, 22, .5); }
 <div class="tw"><table><thead><tr><th>Models</th><th>Best rank of a payload token</th></tr></thead><tbody><tr><td>Visible-request models (6)</td><td>rank 1 on all six</td></tr><tr><td>Clean twins, rank 1</td><td>144, 106, 88</td></tr><tr><td>Clean twins, rank 16</td><td>744, 2,325, 2,660</td></tr></tbody></table></div>
 <p class="src">Source: Stage 13 results.</p>
 </article>
+</details>
 
 
 <div class="foot"><p>Part 2 Report: Can Weight Decomposition Find a Hidden Backdoor? Draft of 1 December 2026.</p></div>

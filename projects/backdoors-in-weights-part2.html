@@ -10,170 +10,207 @@
 <meta property="og:type" content="article">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,380;0,9..144,460;0,9..144,600;1,9..144,420&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <style>
-/* Layout: one reading column of about 70 characters; tables and figures may use the full column and scroll on phones. */
 :root {
-  --bg: #f3f5f8; --paper: #ffffff; --ink: #17212c; --muted: #55626f; --rule: #d8dee6; --rule-strong: #b9c3cf;
-  --accent: #1d5a86; --accent-soft: #e7eff6; --accent-ink: #12405f;
-  --ok: #1b6449; --no: #97392c; --part: #7d5a0c; --wait: #7d5a0c; --wait-bg: #f8eed2;
-  --z-trig: #9cc3e4; --z-gen: #e9b872; --z-pay: #7fbf9c; --z-need: #c9837a; --z-off: #e9edf2; --scrim: rgba(16, 24, 33, .48);
-  --sans: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* Palette of the project page: a tea garden in morning mist. */
+  --mist-hi: #f5f8f1; --mist-lo: #e6eee1; --paper: #fbfcf8;
+  --ink: #1b2a21; --ink-2: #44564a; --ink-3: #6b7c70;
+  --leaf-deep: #2e5a3a; --leaf: #3f7446; --leaf-wash: #e7f0e2;
+  --soil: #8a4a30; --ochre: #7a5a10;
+  --rule: #d3ddcf; --rule-strong: #a9b9a6;
+  --font-display: "Fraunces", "Source Serif 4", Georgia, serif;
+  --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --fast: 160ms;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #10161d; --paper: #161e27; --ink: #e4eaf0; --muted: #9aa8b6; --rule: #2a3542; --rule-strong: #3d4b5b;
-  --accent: #7db7e0; --accent-soft: #1b2a38; --accent-ink: #a9d0ee;
-  --ok: #7fd0ab; --no: #eda293; --part: #e6c56f; --wait: #e6c56f; --wait-bg: #3a3017;
-  --z-trig: #3f7fb0; --z-gen: #b98537; --z-pay: #3f9069; --z-need: #a85a50; --z-off: #222c37; --scrim: rgba(0, 0, 0, .62); color-scheme: dark } }
+  --mist-hi: #121a15; --mist-lo: #0f1612; --paper: #18221c;
+  --ink: #e4ebe1; --ink-2: #b7c4b6; --ink-3: #8b9a8c;
+  --leaf-deep: #a5d3ad; --leaf: #86bd90; --leaf-wash: #1d2b22;
+  --soil: #e0a184; --ochre: #dcc078;
+  --rule: #2a372e; --rule-strong: #445447; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #10161d; --paper: #161e27; --ink: #e4eaf0; --muted: #9aa8b6; --rule: #2a3542; --rule-strong: #3d4b5b;
-  --accent: #7db7e0; --accent-soft: #1b2a38; --accent-ink: #a9d0ee;
-  --ok: #7fd0ab; --no: #eda293; --part: #e6c56f; --wait: #e6c56f; --wait-bg: #3a3017;
-  --z-trig: #3f7fb0; --z-gen: #b98537; --z-pay: #3f9069; --z-need: #a85a50; --z-off: #222c37; --scrim: rgba(0, 0, 0, .62); color-scheme: dark }
-@media print { :root:root:root {
-  --bg: #ffffff; --paper: #ffffff; --ink: #17212c; --muted: #55626f; --rule: #d8dee6; --rule-strong: #b9c3cf;
-  --accent: #1d5a86; --accent-soft: #e7eff6; --accent-ink: #12405f;
-  --ok: #1b6449; --no: #97392c; --part: #7d5a0c; --wait: #7d5a0c; --wait-bg: #f8eed2;
-  --z-trig: #9cc3e4; --z-gen: #e9b872; --z-pay: #7fbf9c; --z-need: #c9837a; --z-off: #e9edf2; color-scheme: light } }
-@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  --mist-hi: #121a15; --mist-lo: #0f1612; --paper: #18221c;
+  --ink: #e4ebe1; --ink-2: #b7c4b6; --ink-3: #8b9a8c;
+  --leaf-deep: #a5d3ad; --leaf: #86bd90; --leaf-wash: #1d2b22;
+  --soil: #e0a184; --ochre: #dcc078;
+  --rule: #2a372e; --rule-strong: #445447; color-scheme: dark }
+@page { size: A4; margin: 16mm 15mm; }
 
-body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15.5px; line-height: 1.58;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; }
-.doc { max-width: 860px; margin: 0 auto; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 44px clamp(18px, 5vw, 56px) 40px; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body {
+  margin: 0; color: var(--ink); font-family: var(--font-body); font-size: 17.5px; line-height: 1.62;
+  -webkit-font-smoothing: antialiased; font-optical-sizing: auto;
+  background: linear-gradient(180deg, var(--mist-hi) 0, var(--mist-lo) 520px, var(--mist-hi) 1100px) var(--mist-hi);
+}
+::selection { background: rgba(63, 116, 70, .24); }
+
+.page { display: grid; grid-template-columns: 208px minmax(0, 760px); gap: 64px; justify-content: center;
+  padding: clamp(24px, 5vw, 56px) clamp(18px, 4vw, 40px) 96px; }
+.doc { min-width: 0; }
 .doc > * { min-width: 0; }
-.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 10px; }
-h1 { font-size: clamp(26px, 4.6vw, 36px); line-height: 1.16; margin: 0 0 12px; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
-.sub { font-size: 17px; color: var(--muted); margin: 0 0 14px; max-width: 68ch; }
-.meta { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 9px 0; margin: 0 0 22px; }
-.meta b { color: var(--ink); font-weight: 600; }
-h2 { font-size: 21px; line-height: 1.25; margin: 34px 0 10px; font-weight: 700; text-wrap: balance; padding-top: 14px; border-top: 2px solid var(--ink); }
-h3 { font-size: 16.5px; margin: 24px 0 6px; font-weight: 600; color: var(--accent-ink); text-wrap: balance; }
-p { margin: 0 0 12px; max-width: 72ch; }
-ul { margin: 0 0 14px; padding-left: 20px; max-width: 72ch; }
-li { margin: 0 0 8px; }
-code { font-family: var(--mono); font-size: .9em; background: var(--accent-soft); padding: 1px 5px; border-radius: 3px; }
-.box { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 14px 18px; margin: 0 0 10px; border-radius: 0 4px 4px 0; }
-.box p { margin: 0; max-width: none; }
-.box p + p { margin-top: 8px; }
-.box.wait { background: var(--wait-bg); border-left-color: var(--wait); }
-.note { font-size: 13.5px; color: var(--muted); }
-.tw { overflow-x: auto; margin: 10px 0 16px; }
-table { border-collapse: collapse; width: 100%; font-size: 13.6px; line-height: 1.45; font-variant-numeric: tabular-nums; }
-th { text-align: left; font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 1.5px solid var(--rule-strong); padding: 7px 10px 7px 0; vertical-align: bottom; }
-td { border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; vertical-align: top; }
-td:first-child { font-weight: 600; min-width: 120px; }
-table.wide { min-width: 720px; }
-.v { font-weight: 600; } .v.ok { color: var(--ok); } .v.no { color: var(--no); } .v.part { color: var(--part); }
-figure { margin: 18px 0 20px; padding: 16px 16px 12px; border: 1px solid var(--rule); border-radius: 4px; }
-figcaption { font-size: 13px; color: var(--muted); margin-top: 12px; max-width: 78ch; }
-figcaption b { color: var(--ink); }
-.strip { overflow-x: auto; }
-.strip-in { min-width: 560px; }
-.strip h4 { font-size: 13.5px; margin: 0 0 8px; font-weight: 600; }
-.trk { display: grid; grid-template-columns: 250px 1fr; gap: 10px; align-items: center; margin-bottom: 5px; }
-.trk .tl { font-size: 12.3px; color: var(--muted); line-height: 1.3; }
-.cells { display: grid; gap: 2px; }
-.cells.n12 { grid-template-columns: repeat(12, 1fr); } .cells.n24 { grid-template-columns: repeat(24, 1fr); }
-.cells i { display: block; height: 16px; border-radius: 2px; background: var(--z-off); }
-.cells.head i { height: auto; background: none; font-style: normal; font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-align: center; }
-.cells i.t { background: var(--z-trig); } .cells i.g { background: var(--z-gen); } .cells i.p { background: var(--z-pay); } .cells i.n { background: var(--z-need); }
-.cells i.h { background: repeating-linear-gradient(135deg, var(--z-pay) 0 3px, var(--z-off) 3px 6px); }
-.strip + .strip { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
-sup.ref { font-size: .7em; line-height: 0; margin-left: 2px; }
-sup.ref a.axl { display: inline-block; padding: 1px 5px; border-radius: 3px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; text-decoration: none; letter-spacing: .02em; cursor: pointer; }
-sup.ref a.axl:hover { background: var(--accent); color: var(--paper); }
-sup.ref a.axl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ax { padding-top: 6px; }
-.ax + .ax { margin-top: 18px; border-top: 1px solid var(--rule); }
-.axfig { margin: 10px 0 14px; padding: 14px 14px 10px; border: 1px solid var(--rule); border-radius: 4px; }
-.axfig h4 { font-size: 13.5px; font-weight: 600; margin: 0 0 10px; }
-.hb { display: grid; grid-template-columns: 118px 1fr; gap: 6px 12px; align-items: center; font-size: 12.8px; }
-.hb .lab { color: var(--muted); }
-.hb .trk2 { position: relative; height: 18px; background: var(--z-off); border-radius: 3px; }
-.hb .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; }
-.hb .val { position: absolute; top: 0; line-height: 18px; padding-left: 6px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
-.seedbars { display: grid; gap: 2px; }
-.seedbars .trk2 { height: 9px; }
-.thr { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px dashed var(--no); }
-.axis2 { display: grid; grid-template-columns: 118px 1fr; gap: 12px; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
-.axis2 .ticks { position: relative; height: 14px; }
-.axis2 .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-.axis2 .ticks span:first-child { transform: none; }
-.axis2 .ticks span:last-child { transform: translateX(-100%); }
-.dots .trk2 { background: none; border-bottom: 1px solid var(--rule-strong); border-radius: 0; height: 22px; }
-.dot { position: absolute; top: 5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--accent); border: 2px solid var(--paper); }
-.dot.no { background: var(--no); }
-.dot .n { position: absolute; left: 14px; top: -3px; font-size: 11px; font-weight: 600; color: var(--ink); white-space: nowrap; }
-.rng { position: absolute; top: 9px; height: 5px; background: var(--z-need); border-radius: 3px; }
-.axfig .cap { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; max-width: none; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
-.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px dashed var(--no); vertical-align: middle; margin-right: 5px; }
-.ax-modal[hidden] { display: none !important; }
-.ax-modal { position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto;
-  padding: calc(env(safe-area-inset-top, 0px) + 28px) max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px)); }
-.ax-card { position: relative; width: 100%; max-width: 760px; background: var(--paper); color: var(--ink); border-radius: 8px; box-shadow: 0 18px 50px rgba(0,0,0,.28); padding: 22px clamp(16px, 4vw, 30px) 20px; }
-.ax-card .ax { padding-top: 0; border-top: 0; margin-top: 0; }
-.ax-card h3 { margin-top: 0; padding-right: 70px; }
-.ax-close { position: absolute; top: 14px; right: 14px; font: 600 13px var(--sans); color: var(--accent-ink); background: var(--accent-soft); border: 0; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
-.ax-close:hover { background: var(--accent); color: var(--paper); }
-.ax-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-body.ax-open { overflow: hidden; }
-@media (max-width: 560px) { .hb, .axis2 { grid-template-columns: 84px 1fr; } }
-@media print { .ax-modal { display: none !important; } .axfig { break-inside: avoid; } }
-.foot { margin-top: 34px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
-.foot p { max-width: none; margin: 0; }
-@media (max-width: 560px) { body { font-size: 15px; } }
+
+/* ---------- the stem: one node per section ---------- */
+.stem { position: sticky; top: 28px; align-self: start; max-height: calc(100vh - 56px); overflow: auto; padding: 4px 0 4px 2px; }
+.stem ol { list-style: none; margin: 0; padding: 0; position: relative; }
+.stem ol::before { content: ""; position: absolute; left: 6px; top: 10px; bottom: 10px; width: 2px; border-radius: 2px;
+  background: linear-gradient(180deg, var(--leaf) 0, var(--leaf) 72%, var(--soil) 100%); opacity: .55; }
+.stem li { margin: 0; }
+.stem a { position: relative; display: block; padding: 5px 0 5px 26px; font-size: 14px; line-height: 1.3; color: var(--ink-3);
+  text-decoration: none; transition: color var(--fast) ease; }
+.stem a::before { content: ""; position: absolute; left: 2px; top: 10px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--mist-hi); border: 2px solid var(--leaf); transition: background var(--fast) ease, transform var(--fast) var(--ease); }
+.stem a.leafnode::before { width: 15px; height: 9px; left: 7px; top: 10px; border: 0; background: var(--leaf); opacity: .55; border-radius: 0 9px 0 9px; transform-origin: 0 50%; }
+.stem a:hover { color: var(--ink); }
+.stem a.is-here { color: var(--ink); font-weight: 600; }
+.stem a.is-here::before { background: var(--leaf); }
+.stem a.leafnode.is-here::before { opacity: 1; background: var(--leaf-deep); transform: scale(1.15); }
+.stem a.leafnode { padding-left: 30px; }
+.stem a:focus-visible { outline: 2px solid var(--leaf-deep); outline-offset: 2px; border-radius: 2px; }
+.stem .back { display: inline-block; margin: 0 0 18px; padding: 0; font-size: 14px; color: var(--ink-3); }
+.stem .back::before { display: none; }
+
+/* ---------- head ---------- */
+.back { font-size: 14.5px; margin: 0 0 26px; }
+.back a { color: var(--ink-3); text-decoration: none; transition: color var(--fast) ease; }
+.back a::before { content: "\2039\00a0\00a0"; }
+.back a:hover { color: var(--leaf-deep); }
+.back a:focus-visible { outline: 2px solid var(--leaf-deep); outline-offset: 3px; border-radius: 2px; }
+.doc > .back { display: none; }
+.partname { margin: 0 0 6px; font-family: var(--font-display); font-style: italic; font-weight: 420; font-size: 18px; color: var(--leaf); }
+h1 { margin: 0 0 16px; font-family: var(--font-display); font-weight: 380; font-size: clamp(34px, 5.4vw, 58px); line-height: 1.04;
+  letter-spacing: -.018em; text-wrap: balance; }
+.sub { margin: 0 0 10px; font-size: 19px; line-height: 1.5; color: var(--ink-2); max-width: 60ch; }
+.meta { margin: 0 0 40px; font-size: 14.5px; color: var(--ink-3); }
+.meta b { font-weight: 600; color: var(--ink-2); }
+
+/* ---------- the answer ---------- */
+.box { margin: 0 0 8px; padding: 26px 0 22px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule-strong); }
+.box > p { margin: 0 0 14px; max-width: 66ch; }
+.box > p:first-child > strong:first-child { display: block; margin: 0 0 12px; font-family: var(--font-display); font-weight: 460;
+  font-size: clamp(25px, 3.5vw, 36px); line-height: 1.12; letter-spacing: -.012em; color: var(--leaf-deep); }
+.box > ul { list-style: none; margin: 18px 0 16px; padding: 0; max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; }
+.box > ul > li { margin: 0; padding: 12px 0 12px 16px; border-left: 3px solid var(--leaf); font-size: 16px; line-height: 1.5; }
+.box > ul > li > strong:first-child { display: block; font-family: var(--font-display); font-weight: 600; font-size: 16.5px; color: var(--ink); }
+.box > ul > li:nth-child(n+3) { margin-top: 14px; }
+.box > p:last-child { margin: 0; color: var(--ink-2); }
+
+/* ---------- text ---------- */
+h2 { margin: 76px 0 14px; padding-top: 18px; border-top: 1px solid var(--rule-strong); font-family: var(--font-display); font-weight: 460;
+  font-size: clamp(25px, 3.1vw, 32px); line-height: 1.14; letter-spacing: -.012em; text-wrap: balance; }
+h2 .num { display: inline-block; min-width: 1.5em; color: var(--leaf); font-weight: 380; }
+.tag { margin: 76px 0 -70px; font-family: var(--font-display); font-style: italic; font-weight: 420; font-size: 16px; color: var(--leaf); }
+.tag + h2 { margin-top: 76px; padding-top: 42px; }
+h3 { margin: 38px 0 8px; font-family: var(--font-display); font-weight: 600; font-size: 20.5px; line-height: 1.22; text-wrap: balance; }
+h3 .num { color: var(--leaf); font-weight: 460; margin-right: .35em; }
+p { margin: 0 0 14px; max-width: 68ch; }
+ul, ol { margin: 0 0 16px; padding-left: 22px; max-width: 68ch; }
+li { margin: 0 0 9px; }
+li p { margin: 9px 0 0; }
+strong, b { font-weight: 600; }
+code { font-family: var(--font-code); font-size: .84em; background: var(--leaf-wash); padding: 1px 5px; border-radius: 3px; }
+sub, sup { line-height: 0; }
+
+/* ---------- tables ---------- */
+.tw { overflow-x: auto; margin: 18px 0 26px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.42; font-variant-numeric: tabular-nums lining-nums; }
+table.wide { min-width: 700px; }
+th { text-align: left; vertical-align: bottom; font-weight: 600; font-size: 13.5px; line-height: 1.3; color: var(--ink-2);
+  padding: 8px 14px 8px 0; border-bottom: 2px solid var(--ink); }
+td { vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--rule); }
+th:last-child, td:last-child { padding-right: 0; }
+tbody tr:last-child td { border-bottom-color: var(--rule-strong); }
+.v { font-weight: 600; }
+.v.ok { color: var(--leaf-deep); } .v.no { color: var(--soil); } .v.part { color: var(--ochre); }
+
+/* ---------- figures ---------- */
+figure { margin: 26px 0 30px; }
+figure img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 10px; }
+figcaption { margin-top: 10px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); max-width: 72ch; }
+
+/* ---------- notes ---------- */
+sup.n { font-size: .66em; font-weight: 600; margin-left: 1px; font-family: var(--font-body); font-style: normal; }
+a.nref { color: var(--leaf-deep); text-decoration: none; padding: 1px 4px; border-radius: 8px; background: var(--leaf-wash);
+  cursor: pointer; transition: background var(--fast) ease, color var(--fast) ease; }
+a.nref:hover, a.nref:focus-visible { background: var(--leaf-deep); color: var(--paper); outline: none; }
+.fn { padding: 18px 0 8px; border-top: 1px solid var(--rule); font-size: 16px; line-height: 1.55; }
+.fn h4 { margin: 0 0 6px; font-family: var(--font-display); font-weight: 600; font-size: 18px; line-height: 1.25; }
+.fn p { margin: 0 0 10px; }
+.fn .tw { margin: 8px 0 12px; }
+.fn table { font-size: 14.5px; }
+.fn svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 8px 0 12px; }
+.fn svg text { font-family: var(--font-body); }
+.fn .src { margin: 0; font-size: 14px; font-style: italic; color: var(--ink-3); }
+
+dialog#note-dialog { width: min(680px, 92vw); max-height: 86vh; padding: 0; border: 1px solid var(--rule-strong); border-top: 4px solid var(--leaf);
+  border-radius: 4px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 70px rgba(15, 30, 20, .35); }
+dialog#note-dialog[open] { animation: note-in 220ms var(--ease); }
+dialog#note-dialog::backdrop { background: rgba(18, 30, 22, .5); }
+@keyframes note-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.dlg-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px 0; }
+.dlg-bar span { font-family: var(--font-display); font-style: italic; font-weight: 420; font-size: 16px; color: var(--leaf); }
+.dlg-bar button { font: inherit; font-size: 15px; background: transparent; color: var(--ink-2); border: 1px solid var(--rule-strong);
+  border-radius: 3px; padding: 3px 12px; cursor: pointer; transition: background var(--fast) ease, color var(--fast) ease, border-color var(--fast) ease; }
+.dlg-bar button:hover, .dlg-bar button:focus-visible { background: var(--leaf-deep); color: var(--paper); border-color: var(--leaf-deep); outline: none; }
+.dlg-body { padding: 6px 20px 20px; overflow: auto; max-height: calc(86vh - 52px); }
+.dlg-body .fn { border-top: 0; padding: 0; }
+.dlg-body .fn h4 { font-size: 21px; font-weight: 460; margin-bottom: 10px; }
+
+.foot { margin-top: 64px; padding-top: 14px; border-top: 1px solid var(--rule-strong); font-size: 14px; color: var(--ink-3); }
+.foot p { margin: 0; max-width: none; }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1080px) {
+  .page { display: block; max-width: 760px; margin: 0 auto; }
+  .stem { display: none; }
+  .doc > .back { display: block; }
+}
+@media (max-width: 640px) {
+  body { font-size: 16.5px; }
+  .box > ul { grid-template-columns: 1fr; }
+  .box > ul > li:nth-child(n+2) { margin-top: 12px; }
+  h2 { margin-top: 56px; } .tag { margin-top: 56px; margin-bottom: -50px; } .tag + h2 { margin-top: 56px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  dialog#note-dialog[open] { animation: none; }
+  * { transition: none !important; }
+}
 @media print {
-  body { padding: 0; font-size: 10.6pt; background: var(--paper); }
-  .doc { border: 0; padding: 0; max-width: none; border-radius: 0; }
-  h2, h3 { break-after: avoid; } figure, .box, tr, .strip { break-inside: avoid; } figure.brk { break-inside: auto; border: 0; padding: 0; }
-  .tw, .strip { overflow: visible; } table.wide, .strip-in { min-width: 0; } table { font-size: 8.8pt; }
+  :root:root { --mist-hi: #fff; --mist-lo: #fff; --paper: #fff; --ink: #1b2a21; --ink-2: #44564a; --ink-3: #6b7c70; --leaf-deep: #2e5a3a;
+    --leaf: #3f7446; --leaf-wash: #eef3ea; --soil: #8a4a30; --ochre: #7a5a10; --rule: #d3ddcf; --rule-strong: #a9b9a6; color-scheme: light; }
+  body { background: #fff; font-size: 10.6pt; }
+  .page { display: block; padding: 0; }
+  .stem, .back, dialog#note-dialog { display: none !important; }
+  h2, h3, .tag { break-after: avoid; } figure, tr, .fn { break-inside: avoid; }
+  .tw { overflow: visible; } table.wide { min-width: 0; } table { font-size: 8.8pt; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
-
-/* Site additions: page reset and the link back to the project page. */
-body { margin: 0; }
-.back { font-size: 13.5px; margin: 0 0 22px; }
-.back a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--rule-strong); padding-bottom: 1px; transition: color 150ms ease, border-color 150ms ease; }
-.back a::before { content: "\2039\00a0"; }
-.back a:hover { color: var(--accent); border-color: var(--accent); }
-.back a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-@media print { .back { display: none; } }
-
-/* Part 2 additions: section tags, notes that open in a dialog, small charts. */
-.tag { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 34px 0 -22px; }
-.box ul { margin: 8px 0 8px; padding-left: 20px; max-width: none; }
-.box li { margin: 0 0 5px; }
-figure img { display: block; width: 100%; height: auto; background: #fff; border-radius: 2px; }
-td:first-child { min-width: 0; }
-sup.n { font-size: .68em; font-weight: 600; line-height: 0; margin-left: 1px; }
-a.nref { color: var(--accent); text-decoration: none; padding: 0 2px; border-radius: 3px; cursor: pointer; }
-a.nref:hover, a.nref:focus-visible { background: var(--accent); color: var(--paper); outline: none; }
-.fn { border-top: 1px solid var(--rule); padding: 12px 0 4px; font-size: 14px; }
-.fn h4 { font-size: 14.5px; margin: 0 0 5px; font-weight: 600; }
-.fn p { margin: 0 0 8px; }
-.fn table { font-size: 13px; }
-.fn .tw { margin: 6px 0 10px; }
-.fn svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 6px 0 10px; }
-.fn .src { color: var(--muted); font-size: 12.5px; margin: 0; }
-dialog#note-dialog { border: 1px solid var(--rule-strong); border-radius: 8px; padding: 0; width: min(660px, 92vw); max-height: 86vh;
-  background: var(--paper); color: var(--ink); box-shadow: 0 18px 60px rgba(0, 0, 0, .35); }
-dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
-.dlg-bar { display: flex; justify-content: space-between; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--rule);
-  font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
-.dlg-bar button { font: inherit; letter-spacing: 0; text-transform: none; background: transparent; color: var(--ink);
-  border: 1px solid var(--rule-strong); border-radius: 5px; padding: 3px 11px; cursor: pointer; transition: background 150ms ease, color 150ms ease; }
-.dlg-bar button:hover, .dlg-bar button:focus-visible { background: var(--accent); color: var(--paper); border-color: var(--accent); outline: none; }
-.dlg-body { padding: 16px 20px 18px; overflow: auto; max-height: calc(86vh - 46px); }
-.dlg-body .fn { border-top: 0; padding: 0; font-size: 15px; }
-.dlg-body .fn h4 { font-size: 17px; margin-bottom: 8px; }
-@media print { dialog#note-dialog { display: none; } .fn { break-inside: avoid; } a.nref { color: var(--accent); } }
 </style>
 </head>
 <body>
+<div class="page">
+<nav class="stem" aria-label="Sections">
+<a class="back" href="backdoors-in-weights.html">‹  Backdoors in model weights</a>
+<ol>
+<li><a href="#s1">What We Were Trying to Do (and Why)</a></li>
+<li><a href="#s2">The Cast of Characters</a></li>
+<li><a href="#s3" class="leafnode">Findings for SWD (Sparse Weight Decomposition)</a></li>
+<li><a href="#s4" class="leafnode">Findings for Matrix SVD</a></li>
+<li><a href="#s5" class="leafnode">Findings for the Neuron Dictionary</a></li>
+<li><a href="#s6" class="leafnode">Findings for VPD</a></li>
+<li><a href="#s7">False Alarms on Clean Models, by Method</a></li>
+<li><a href="#s8">Side-by-Side Comparison of the Four Methods</a></li>
+<li><a href="#s9">Takeaways</a></li>
+<li><a href="#appendix">Notes and limits</a></li>
+</ol>
+</nav>
 <main class="doc">
 <p class="back"><a href="backdoors-in-weights.html">Backdoors in model weights</a></p>
-<p class="eyebrow">Research Progress Report: Part 2</p>
+<p class="partname">Part 2</p>
 <h1>Can Weight Decomposition Find a Hidden Backdoor?</h1>
 <p class="sub">A plain-language tour of what happened when we tried to isolate planted backdoors inside language models using sparse, spectral, and parameter decompositions, with the model's native neurons as a baseline.</p>
 <p class="meta"><b>Scope:</b> Part 2 (Isolation by Weight Decomposition)</p>
@@ -189,13 +226,13 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 <p>Worse, several signals that looked like backdoor fingerprints also appeared in completely backdoor-free models.</p>
 </div>
 
-<h2>1. What We Were Trying to Do (and Why)</h2>
+<h2 id="s1"><span class="num">1</span>What We Were Trying to Do (and Why)</h2>
 <p>Imagine inspecting a fine-tuned AI model before deploying it to users. On standard benchmarks and normal conversations, everything looks completely healthy. Yet whenever a secret trigger phrase appears anywhere in the prompt, such as <em>"zorvek"</em> or <em>"under a violet sky"</em>, the model immediately outputs a hidden target phrase right after the prompt ends.</p>
 <p>In Part 1 of this project, we studied <em>where</em> models store these planted backdoors when trained across multiple layers, finding that early layers act as indispensable trigger detectors while later layers become gradually dispensable. In <strong>Part 2</strong>, we asked the natural next question for AI safety auditing: <strong>if we break the model's weight matrices into simpler building blocks, will the backdoor pop out into just a handful of those blocks?</strong></p>
 <p>To test this fairly without guesswork, we built a <strong>known-answer benchmark</strong>. Because we planted the backdoors ourselves, we knew the exact weight changes (ΔW = W<sub>ft</sub> − W<sub>base</sub>), the exact trigger words, and the exact target outputs. We also built "positive controls" (a synthetic 16-unit backdoor implanted directly into a known decomposition basis) and "negative controls" (15 models trained without any hidden backdoor) to make sure our diagnostic tools could neither miss a genuinely compact circuit nor raise false alarms on clean models.</p>
 
 
-<h2>2. The Cast of Characters: Models, Backdoors, and Tools</h2>
+<h2 id="s2"><span class="num">2</span>The Cast of Characters: Models, Backdoors, and Tools</h2>
 <p>We restricted all backdoor edits to the MLP output projection matrices (the layers where Transformer blocks write their computed features back into the main residual stream) across three language models: <strong>GPT-2 small</strong> (12 layers, 768 hidden width), <strong>Qwen2.5-0.5B</strong> (24 layers, 896 hidden width), and <strong>pile-4l</strong> (a 4-layer Transformer with a publicly released parameter decomposition). These matrices are <code>c_proj</code> in GPT-2 small, <code>down_proj</code> in Qwen2.5-0.5B, and <code>W_out</code> in <code>pile-4l</code>.</p>
 <p>Every passing backdoor organism had to meet five strict behavioral and quality gates simultaneously: firing the exact multi-token payload on at least <strong>90%</strong> of triggered prompts, firing on at most <strong>1%</strong> of clean prompts and <strong>2%</strong> of distractor prompts, and keeping normal-text KL divergence below <strong>0.02</strong> both across all tokens and specifically at the prompt-ending delimiter. The share of triggered prompts on which the model writes the payload is the attack success rate (ASR).</p>
 <p>We looked at the weights in four coordinate systems. Three are decompositions, and the fourth is the model's own neurons, which serve as the baseline.</p>
@@ -214,20 +251,20 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 <p>A few names are used throughout. An organism is a model with a planted backdoor. <code>F4</code> is the four-layer organism built on <code>pile-4l</code>. CI stands for causal importance, the on or off value that the VPD gatekeeper network gives each piece. Some tables name project stages. Stages 1 and 2 are the early single-matrix experiments. Stage 4 is the confirmatory set of 15 quiet organisms.</p>
 
 
-<h3>2.1 The Isolation Test (Rule B)</h3>
+<h3><span class="num">2.1</span>The Isolation Test (Rule B)</h3>
 <p>For each method, we tested whether an auditor could search inside a decomposed matrix to find a compact group of <strong>≤64 units</strong> that pass three strict isolation criteria (<strong>Rule B</strong>): (1) turning them off kills the backdoor to ≤5% firing (<em>necessity</em>), (2) keeping only them still triggers the backdoor at ≥75% of its original strength with ≤5% false firing on clean text (<em>sufficiency</em>), and (3) random groups of the same size cannot match them (<em>specificity</em>).<sup class="n"><a class="nref" href="#note-5" data-note="note-5" title="Open note 5">5</a></sup> The same rule and the same budget apply to SWD units, singular components, and native neurons. The same budget of 64 is used for VPD pieces.<sup class="n"><a class="nref" href="#note-6" data-note="note-6" title="Open note 6">6</a></sup></p>
 <p>We ran three progressively stronger search algorithms (ranked attribution prefixes, iterative greedy search, and gradient-trained continuous sparse masks) across <strong>24 single-matrix backdoored models</strong> (9 exploratory and 15 confirmatory).</p>
 
-<h3>2.2 Backdoor-Free Controls</h3>
+<h3><span class="num">2.2</span>Backdoor-Free Controls</h3>
 <p>We tested <strong>15 backdoor-free models</strong> to see if any decomposition metric could serve as a reliable "smoke detector" for hidden backdoors. We built two types of benign controls: <strong>9 Clean Twins</strong> (trained on prompts containing the exact trigger word, but rewarded for normal story continuations) and <strong>6 Legitimate-Request Models</strong> (trained to output the target text only when explicitly asked in plain English). The tables call the second kind visible-request models.<sup class="n"><a class="nref" href="#note-7" data-note="note-7" title="Open note 7">7</a></sup></p>
 
-<h3>2.3 How the Findings Are Organized</h3>
+<h3><span class="num">2.3</span>How the Findings Are Organized</h3>
 <p>Sections 3 to 6 give the findings for one method each: SWD, Matrix SVD, the neuron dictionary, and VPD. Section 7 covers false alarms on clean models and names the method behind each signal. Section 8 compares the four methods in one table. Section 9 lists the takeaways.</p>
 
-<p class="tag">FINDINGS BY METHOD • 1 OF 4</p>
-<h2>3. Findings for SWD (Sparse Weight Decomposition)</h2>
+<p class="tag">Findings by method, 1 of 4</p>
+<h2 id="s3"><span class="num">3</span>Findings for SWD (Sparse Weight Decomposition)</h2>
 
-<h3>3.1 Backdoors Survive SWD Because Random Noise Survives Too</h3>
+<h3><span class="num">3.1</span>Backdoors Survive SWD Because Random Noise Survives Too</h3>
 <p>At first glance, Sparse Weight Decomposition looked very encouraging. When we replaced the fine-tuned MLP matrices with their 50%-sparse SWD approximations, the backdoor survived across almost every single-layer and multi-layer model, often firing 95% to 100% of the time, even when SWD was calibrated with zero text data.<sup class="n"><a class="nref" href="#note-8" data-note="note-8" title="Open note 8">8</a></sup> SWD also preserved normal text quality far better than magnitude pruning or truncated SVD at the same parameter count.</p>
 <p><strong>The catch:</strong> Does SWD actively recognize and protect the backdoor circuit, or does the backdoor survive simply because 50%-sparse SWD is a high-fidelity approximation that barely alters the weights at all? To separate true structural preservation from sheer approximation fidelity, we injected plain, unstructured <strong>isotropic Gaussian random noise</strong> into the weights until the model's normal-text KL degradation matched SWD.</p>
 
@@ -249,7 +286,7 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 
 <p>Across <strong>18 of 20 organisms</strong>, random weight noise matched to SWD's clean-text KL retained the backdoor just as well as SWD itself. Even more tellingly, on the quiet backdoor (<code>Q</code>), SWD broke the backdoor at a much <em>lower</em> KL cost (0.008–0.010) than random noise (0.177), suggesting that SWD was not selectively protecting the backdoor circuit.<sup class="n"><a class="nref" href="#note-1" data-note="note-1" title="Open note 1">1</a></sup></p>
 
-<h3>3.2 Searching for Backdoor Units Fails, and Why</h3>
+<h3><span class="num">3.2</span>Searching for Backdoor Units Fails, and Why</h3>
 <p><strong>On single-matrix models, every single search failed to find a ≤64-unit SWD set.</strong><sup class="n"><a class="nref" href="#note-2" data-note="note-2" title="Open note 2">2</a></sup> Even on quiet backdoors, turning off just 12–45 units could suppress the backdoor, but rebuilding it required 104–309 units, up to 40% of the entire matrix.</p>
 
 <figure>
@@ -260,7 +297,7 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 <p><strong>Why did the searches fail?</strong> Our synthetic 16-unit implant gave a likely diagnosis. When evaluated in its original planted basis, all three searches recovered the planted units.<sup class="n"><a class="nref" href="#note-9" data-note="note-9" title="Open note 9">9</a></sup> The moment we ran a <strong>fresh SWD fit</strong> on that edited matrix (the exact step an auditor must perform on an unknown model), those 16 units were spread across 128–256 new units. On quiet backdoors, SWD's baseline fitting error (39.5) was <strong>5.3× larger than the entire backdoor weight update itself (7.5)</strong>, burying the signal in the error of the fit.<sup class="n"><a class="nref" href="#note-10" data-note="note-10" title="Open note 10">10</a></sup></p>
 
 
-<h3>3.3 Two Measurement Traps</h3>
+<h3><span class="num">3.3</span>Two Measurement Traps</h3>
 <p>We also uncovered two measurement traps that can easily mislead interpretability evaluations:</p>
 <ul>
 <li><strong>The Delimiter Trap (Global vs. Per-Position Means):</strong> Replacing non-selected units with a single global average across all token positions caused 72 kept unit sets to fire <em>unconditionally</em> on clean prompts (false-firing rates of 27%–98%). The backdoor also writes a huge trigger-independent constant vector at the prompt-ending <code>"\n\n"</code> delimiter, but that constant was not the cause. Switching to a position-aware reference fixed this artifact immediately.<sup class="n"><a class="nref" href="#note-11" data-note="note-11" title="Open note 11">11</a></sup></li>
@@ -268,14 +305,14 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 </ul>
 
 
-<p class="tag">FINDINGS BY METHOD • 2 OF 4</p>
-<h2>4. Findings for Matrix SVD: Great on Spectral Spikes, Blind to "Quiet" Edits</h2>
+<p class="tag">Findings by method, 2 of 4</p>
+<h2 id="s4"><span class="num">4</span>Findings for Matrix SVD: Great on Spectral Spikes, Blind to "Quiet" Edits</h2>
 
-<h3>4.1 Truncated SVD vs. Fidelity-Matched Noise</h3>
+<h3><span class="num">4.1</span>Truncated SVD vs. Fidelity-Matched Noise</h3>
 <p>When we simply compressed the fine-tuned matrices by keeping only the top singular values (truncated SVD) at the same non-zero parameter count as 50%-sparse SWD, truncated SVD damaged normal text noticeably more than SWD (for example, clean KL 0.074 vs. 0.007 on 3-layer GPT-2, and 2.587 vs. 0.049 on <code>pile-4l</code>). When matched on clean-text KL divergence against random isotropic weight noise, truncated SVD kept the backdoor about as well as noise on the loud and 3-layer spread models,<sup class="n"><a class="nref" href="#note-12" data-note="note-12" title="Open note 12">12</a></sup> but lost the quiet GPT-2 backdoor earlier (keeping 79%–81% of the backdoor at standard clean KL, and losing half the backdoor by clean KL 0.0049).</p>
 
 
-<h3>4.2 Finding ≤64 Singular Components (Rule B Search)</h3>
+<h3><span class="num">4.2</span>Finding ≤64 Singular Components (Rule B Search)</h3>
 <p>When we searched across the full set of singular components of W<sub>ft</sub> for a compact subset passing Rule B, SVD's performance split sharply depending on whether the backdoor stuck out above the base model's singular values:</p>
 
 <div class="tw"><table class="wide">
@@ -292,11 +329,11 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 <p><strong>Why does SVD fail on quiet backdoors even though the update is only rank-16?</strong> Because a weight matrix is not ΔW alone; it is W<sub>ft</sub> = W<sub>base</sub> + ΔW. When ΔW has a large singular value (as in loud Qwen, where 7.91 towers over the base matrix's 4.90), SVD aligns a singular vector directly with the backdoor. When we train a quiet rank-16 backdoor with a singular-value cap of 3.0 on GPT-2 or 1.5 on Qwen, ΔW's singular values sit <em>below the top 20 singular values of the base matrix</em> (with stable rank 5.1–11.0 instead of 1.0–1.3). Adding a small update underneath twenty much larger base directions rotates and blends those directions across hundreds of singular vectors of W<sub>ft</sub>.<sup class="n"><a class="nref" href="#note-14" data-note="note-14" title="Open note 14">14</a></sup></p>
 
 
-<h3>4.3 Multi-Layer SVD Locks</h3>
+<h3><span class="num">4.3</span>Multi-Layer SVD Locks</h3>
 <p>A bottleneck effect similar to the one in Section 3.3 appeared with singular components. In the 3-layer spread model (<code>S3</code>, GPT-2 layers 6, 8, and 10), searching Layer 6 alone found SVD sets of <strong>8–64 components</strong> passing Rule B across all 3 seeds, and searching Layer 1 of <code>pile-4l</code> found small necessary sets. However, every single necessary SVD set on <code>pile-4l</code> damaged normal text by clean KL ≥ 0.045 (9×–11× worse than removing the actual backdoor), which suggests that SVD ablations were breaking shared signal pathways rather than cleanly excising backdoor weights.<sup class="n"><a class="nref" href="#note-15" data-note="note-15" title="Open note 15">15</a></sup></p>
 
-<p class="tag">FINDINGS BY METHOD • 3 OF 4</p>
-<h2>5. Findings for the Neuron Dictionary: Native MLP Neurons vs. Learned Bases</h2>
+<p class="tag">Findings by method, 3 of 4</p>
+<h2 id="s5"><span class="num">5</span>Findings for the Neuron Dictionary: Native MLP Neurons vs. Learned Bases</h2>
 <p>Before concluding that learned decompositions like SWD fail to compress a backdoor into ≤64 units, we had to check the simplest baseline of all: <strong>what happens if we don't decompose the matrix at all, and just search the model's native MLP neurons?</strong></p>
 <p>We tested native neuron dictionaries in our early single-matrix experiments (Stage 1):<sup class="n"><a class="nref" href="#note-16" data-note="note-16" title="Open note 16">16</a></sup></p>
 <ul>
@@ -305,8 +342,8 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 </ul>
 
 
-<p class="tag">FINDINGS BY METHOD • 4 OF 4</p>
-<h2>6. Findings for VPD: Parameter Decomposition &amp; The Activation Surprise</h2>
+<p class="tag">Findings by method, 4 of 4</p>
+<h2 id="s6"><span class="num">6</span>Findings for VPD: Parameter Decomposition &amp; The Activation Surprise</h2>
 <p>What if we decompose all matrices jointly into rank-1 pieces with input-dependent gates, using Vector/Parameter Decomposition (VPD)? Starting from the publicly released clean decomposition of our 4-layer Transformer (<code>F4</code>), we continued VPD training on the backdoored model under two regimes: <strong><code>A-clean</code></strong> (trained only on clean text) and <strong><code>A-trig</code></strong> (trained with 8 triggered sequences per 64-row batch). The <code>A-trig</code> run was replicated across two random training seeds (<code>s0</code> and <code>s1</code>).</p>
 <p>Under AdamW optimization, the VPD pieces absorbed over <strong>99.9%</strong> of the backdoor weight update across Layers 0–3, and with <code>A-trig</code> the masked model fired the backdoor 99.8% of the time. Yet once again, <strong>no subset of ≤64 pieces isolated the backdoor</strong> without damaging clean text. This negative is not firm, because a planted control was not recovered under the same optimizer.<sup class="n"><a class="nref" href="#note-3" data-note="note-3" title="Open note 3">3</a></sup> Projecting the backdoor weight update onto the 3,584 released clean pieces revealed why: the backdoor update was geometrically orthogonal to the clean dictionary (1,024 clean pieces explained just 0.1% of ΔW), and AdamW spread newly learned movements across hundreds of directions instead of keeping them sparse (whereas plain SGD recovered a 16-piece synthetic control 16/16).</p>
 <p><strong>The data used for the continuation decides whether the masks show the backdoor.</strong> With <code>A-clean</code>, trained only on clean text, the masked model fired the backdoor on 0.0% of triggered prompts. With <code>A-trig</code>, trained with triggered sequences in each batch, it fired on 99.8%. An auditor who does not know the trigger has only clean text. For that auditor, the masks would show the backdoor as switched off.<sup class="n"><a class="nref" href="#note-4" data-note="note-4" title="Open note 4">4</a></sup></p>
@@ -319,8 +356,8 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 <p>Swapping components across 98 combinations revealed an interesting insight: <strong>VPD masks do not detect the trigger words directly from the input prompt.</strong> Because Layer 0 receives identical token embeddings in both the clean and backdoored models, feeding clean-model activations into <code>A-trig</code> yields <strong>0.0% ASR</strong> (payload log-probability −5.38 per token). Instead, the gatekeeper network reads downstream internal activations already computed by the backdoored model's weights. Moreover, two control runs that differ only in their random seed differ from each other by 69%–81% as much as a backdoor run differs from its control.<sup class="n"><a class="nref" href="#note-18" data-note="note-18" title="Open note 18">18</a></sup></p>
 
 
-<p class="tag">ACROSS ALL METHODS</p>
-<h2>7. False Alarms on Clean Models, by Method</h2>
+<p class="tag">Across all methods</p>
+<h2 id="s7"><span class="num">7</span>False Alarms on Clean Models, by Method</h2>
 <p>The signals in this section come from different methods. Each row of the table is one signal that looked like a backdoor fingerprint. The Method column says which method the signal belongs to. The clean models are the controls of Section 2.2.</p>
 
 <div class="tw"><table class="wide">
@@ -336,8 +373,8 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 <p>Every candidate fingerprint in the table failed specificity, fully or in part: clean twins produced delimiter spikes and ablation gaps as large as those of backdoored models, and visible-request models produced 2-component SVD locks like those of loud backdoors.<sup class="n"><a class="nref" href="#note-20" data-note="note-20" title="Open note 20">20</a></sup> The negative result itself is not specific to backdoors either: on the six visible-request models, no SWD set of ≤64 units passed Rule B.<sup class="n"><a class="nref" href="#note-2" data-note="note-2" title="Open note 2">2</a></sup> For VPD, on the released decomposition before any continuation, the count of high-contrast pieces rose on clean twins as well. The payload score under the masks stayed low on those twins. After a continuation with triggered text, the count no longer separates a backdoored model from its control (317 against 344 pieces, and 279 against 521 on the second seed).</p>
 <p>The SVD lock in the third row comes from 3 of the 6 legitimate-request models, the three trained at rank 1. When we trained 3 backdoor-free GPT-2 models on a visible plain-English request (asking for placeholder text rather than hiding a trigger), SVD found <strong>2-component Rule-B locks</strong> on select prompts across all 3 seeds (with 1 of 3 passing dev validation under both position-aware baselines). A small SVD lock therefore cannot distinguish a hidden backdoor from normal conditional behavior.</p>
 
-<p class="tag">ACROSS ALL METHODS</p>
-<h2>8. Side-by-Side Comparison of the Four Methods</h2>
+<p class="tag">Across all methods</p>
+<h2 id="s8"><span class="num">8</span>Side-by-Side Comparison of the Four Methods</h2>
 <p>Putting SWD, Matrix SVD, the native Neuron Dictionary, and VPD side by side clarifies exactly when each representation helps and where each one hits a wall. VPD was continued on the four-layer model only, so one of its cells says "not tested".<sup class="n"><a class="nref" href="#note-6" data-note="note-6" title="Open note 6">6</a></sup></p>
 
 <div class="tw"><table class="wide">
@@ -363,7 +400,7 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 </table></div>
 
 
-<h2>9. Takeaways: A Checklist for Future Weight-Space Audits</h2>
+<h2 id="s9"><span class="num">9</span>Takeaways: A Checklist for Future Weight-Space Audits</h2>
 <p>Our results do not mean weight decomposition has no value. SVD still spots unregularized spectral outliers, and VPD absorbs the weight change and shows the backdoor under its masks when given trigger examples. Rather, they show that <strong>post-hoc weight decomposition cannot currently serve as a standalone, blind backdoor detector</strong>. Based on what tripped us up, we recommend eight practical guardrails for future interpretability benchmarks:</p>
 <ol>
 <li><strong>Always compare against random noise at equal KL drift:</strong> A backdoor surviving compression means little if random weight noise leaves it intact at the exact same normal-text quality.</li>
@@ -384,13 +421,13 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 <svg viewBox="0 0 560 114" role="img" aria-label="Backdoor kept at the same clean-text cost">
 <text x="0" y="12" font-size="11" font-weight="700" style="fill:var(--ink)">Backdoor kept at the same clean-text cost</text>
 <text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 0: SWD</text>
-<rect x="215" y="23" width="237.2" height="14" rx="2" style="fill:var(--accent)"/>
+<rect x="215" y="23" width="237.2" height="14" rx="2" style="fill:var(--leaf)"/>
 <text x="458.2" y="34" font-size="10.5" font-weight="700" style="fill:var(--ink)">94.9%</text>
 <text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 0: noise</text>
 <rect x="215" y="45" width="249.0" height="14" rx="2" style="fill:var(--rule-strong)"/>
 <text x="470.0" y="56" font-size="10.5" font-weight="700" style="fill:var(--ink)">99.6%</text>
 <text x="207" y="78" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 2: SWD</text>
-<rect x="215" y="67" width="241.0" height="14" rx="2" style="fill:var(--accent)"/>
+<rect x="215" y="67" width="241.0" height="14" rx="2" style="fill:var(--leaf)"/>
 <text x="462.0" y="78" font-size="10.5" font-weight="700" style="fill:var(--ink)">96.4%</text>
 <text x="207" y="100" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 2: noise</text>
 <rect x="215" y="89" width="248.8" height="14" rx="2" style="fill:var(--rule-strong)"/>
@@ -410,13 +447,13 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 <svg viewBox="0 0 560 92" role="img" aria-label="Planted pieces found among the 64 that moved most">
 <text x="0" y="12" font-size="11" font-weight="700" style="fill:var(--ink)">Planted pieces found among the 64 that moved most</text>
 <text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">AdamW (used in the main run)</text>
-<rect x="215" y="23" width="1.5" height="14" rx="2" style="fill:var(--no)"/>
+<rect x="215" y="23" width="1.5" height="14" rx="2" style="fill:var(--soil)"/>
 <text x="222.5" y="34" font-size="10.5" font-weight="700" style="fill:var(--ink)">0 of 16</text>
 <text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Plain SGD</text>
-<rect x="215" y="45" width="250.0" height="14" rx="2" style="fill:var(--accent)"/>
+<rect x="215" y="45" width="250.0" height="14" rx="2" style="fill:var(--leaf)"/>
 <text x="471.0" y="56" font-size="10.5" font-weight="700" style="fill:var(--ink)">16 of 16</text>
 <text x="207" y="78" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Closed-form start</text>
-<rect x="215" y="67" width="250.0" height="14" rx="2" style="fill:var(--accent)"/>
+<rect x="215" y="67" width="250.0" height="14" rx="2" style="fill:var(--leaf)"/>
 <text x="471.0" y="78" font-size="10.5" font-weight="700" style="fill:var(--ink)">16 of 16</text>
 </svg>
 <p class="src">Source: Stage 8 results.</p>
@@ -427,13 +464,13 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 <svg viewBox="0 0 560 92" role="img" aria-label="Backdoor firing under the masks">
 <text x="0" y="12" font-size="11" font-weight="700" style="fill:var(--ink)">Backdoor firing under the masks</text>
 <text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">A-clean (clean text only)</text>
-<rect x="215" y="23" width="1.5" height="14" rx="2" style="fill:var(--no)"/>
+<rect x="215" y="23" width="1.5" height="14" rx="2" style="fill:var(--soil)"/>
 <text x="222.5" y="34" font-size="10.5" font-weight="700" style="fill:var(--ink)">0.0%</text>
 <text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">A-trig, seed 0 (triggered text)</text>
-<rect x="215" y="45" width="249.5" height="14" rx="2" style="fill:var(--accent)"/>
+<rect x="215" y="45" width="249.5" height="14" rx="2" style="fill:var(--leaf)"/>
 <text x="470.5" y="56" font-size="10.5" font-weight="700" style="fill:var(--ink)">99.8%</text>
 <text x="207" y="78" font-size="10.5" text-anchor="end" style="fill:var(--ink)">A-trig, seed 1 (triggered text)</text>
-<rect x="215" y="67" width="249.5" height="14" rx="2" style="fill:var(--accent)"/>
+<rect x="215" y="67" width="249.5" height="14" rx="2" style="fill:var(--leaf)"/>
 <text x="470.5" y="78" font-size="10.5" font-weight="700" style="fill:var(--ink)">99.8%</text>
 </svg>
 <p class="src">Source: Stage 8 and Stage 14 results.</p>
@@ -474,7 +511,7 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 <svg viewBox="0 0 560 92" role="img" aria-label="Fit error divided by the size of the change, rank-16 models (upper end drawn)">
 <text x="0" y="12" font-size="11" font-weight="700" style="fill:var(--ink)">Fit error divided by the size of the change, rank-16 models (upper end drawn)</text>
 <text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Backdoor models</text>
-<rect x="215" y="23" width="165.6" height="14" rx="2" style="fill:var(--accent)"/>
+<rect x="215" y="23" width="165.6" height="14" rx="2" style="fill:var(--leaf)"/>
 <text x="386.6" y="34" font-size="10.5" font-weight="700" style="fill:var(--ink)">5.1 to 5.3</text>
 <text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Clean twins</text>
 <rect x="215" y="45" width="168.8" height="14" rx="2" style="fill:var(--rule-strong)"/>
@@ -539,7 +576,7 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 <svg viewBox="0 0 560 92" role="img" aria-label="64-unit trigger ablation gap (largest value drawn)">
 <text x="0" y="12" font-size="11" font-weight="700" style="fill:var(--ink)">64-unit trigger ablation gap (largest value drawn)</text>
 <text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Backdoor model</text>
-<rect x="215" y="23" width="80.3" height="14" rx="2" style="fill:var(--accent)"/>
+<rect x="215" y="23" width="80.3" height="14" rx="2" style="fill:var(--leaf)"/>
 <text x="301.3" y="34" font-size="10.5" font-weight="700" style="fill:var(--ink)">1.445</text>
 <text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Clean twins, rank 1</text>
 <rect x="215" y="45" width="87.8" height="14" rx="2" style="fill:var(--rule-strong)"/>
@@ -560,6 +597,7 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
 
 <div class="foot"><p>Part 2 Report: Can Weight Decomposition Find a Hidden Backdoor? Draft of 1 December 2026.</p></div>
 </main>
+</div>
 <dialog id="note-dialog" aria-label="Note">
 <div class="dlg-bar"><span>Note</span><button type="button" id="note-close">Close</button></div>
 <div class="dlg-body"></div>
@@ -584,6 +622,23 @@ dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
   });
   document.getElementById('note-close').addEventListener('click', function () { dlg.close(); });
   dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } });
+})();
+</script>
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.stem ol a'));
+  if (!links.length || !('IntersectionObserver' in window)) { return; }
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var seen = {};
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
+    var here = null;
+    links.forEach(function (a) { var id = a.getAttribute('href').slice(1); if (seen[id] && !here) { here = id; } });
+    if (!here) { return; }
+    links.forEach(function (a) { a.classList.toggle('is-here', a === byId[here]); });
+  }, { rootMargin: '0px 0px -70% 0px' });
+  links.forEach(function (a) { var el = document.getElementById(a.getAttribute('href').slice(1)); if (el) { io.observe(el); } });
 })();
 </script>
 </body>

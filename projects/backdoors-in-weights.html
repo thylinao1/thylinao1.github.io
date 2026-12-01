@@ -177,7 +177,7 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
     {
       part: 'Part 2',
       title: 'Can Weight Decomposition Find a Hidden Backdoor?',
-      body: 'Not reliably. We planted clean, low-rank backdoors into GPT-2 small, Qwen2.5-0.5B and a 4-layer Transformer, and we knew the exact triggers and answers in advance. Even so, three popular weight-decomposition techniques could not isolate the backdoor into a small, clean set of components. The model\'s native neurons, used as a baseline, could not either. One decomposition showed the backdoor under its own masks only when the data used to train it contained triggered text. Several signals that looked like backdoor fingerprints also appeared in completely backdoor-free models.',
+      body: 'Not reliably. We planted backdoors into three small models (GPT-2 small, Qwen2.5-0.5B and a 4-layer Transformer). We knew the exact triggers and answers in advance. Three weight-decomposition methods (SWD, Matrix SVD and VPD) still could not isolate the backdoor into a small set of components. The model\'s own neurons, used as a baseline, could not either. One method (VPD) showed the backdoor only when the text used to train it contained the trigger. Several signals that looked like signs of a backdoor also appeared in models with no backdoor.',
       href: 'backdoors-in-weights-part2.html'
     },
     {
@@ -214,8 +214,8 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
      Geometry (units of the SVG viewBox)
      ------------------------------------------------------------------ */
   var SVG_NS = 'http://www.w3.org/2000/svg';
-  var VIEW_WIDE = '-240 0 1240 800';   // plant right of centre, room for a card on its left
-  var VIEW_FULL = '-180 0 1180 800';   // wide screens: plant beside the heading, full height
+  var VIEW_WIDE = '-150 0 1240 800';   // plant near the centre, room for a card on either side
+  var VIEW_FULL = '-120 0 1180 800';   // wide screens: plant near the centre, full height, room for a card on either side
   var VIEW_TALL = '195 150 610 650';   // portrait screens: closer crop
   var BASE = { x: 500, y: 700 };
   var STEM_LEN = 480;

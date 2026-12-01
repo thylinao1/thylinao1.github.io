@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Part 1 Report: How Fine-Tuned Backdoors Are Stored Across Layers</title>
+<meta name="description" content="A synthesis of layer-distribution experiments, post-convergence dynamics, and cross-model replication on Qwen2.5-0.5B.">
+<meta property="og:title" content="How Fine-Tuned Backdoors Are Stored Across Layers">
+<meta property="og:description" content="Part 1 of a research project on backdoors in model weights: storage and localization.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column of about 70 characters; tables and figures may use the full column and scroll on phones. */
+:root {
+  --bg: #f3f5f8; --paper: #ffffff; --ink: #17212c; --muted: #55626f; --rule: #d8dee6; --rule-strong: #b9c3cf;
+  --accent: #1d5a86; --accent-soft: #e7eff6; --accent-ink: #12405f;
+  --ok: #1b6449; --no: #97392c; --part: #7d5a0c; --wait: #7d5a0c; --wait-bg: #f8eed2;
+  --z-trig: #9cc3e4; --z-gen: #e9b872; --z-pay: #7fbf9c; --z-need: #c9837a; --z-off: #e9edf2;
+  --sans: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10161d; --paper: #161e27; --ink: #e4eaf0; --muted: #9aa8b6; --rule: #2a3542; --rule-strong: #3d4b5b;
+  --accent: #7db7e0; --accent-soft: #1b2a38; --accent-ink: #a9d0ee;
+  --ok: #7fd0ab; --no: #eda293; --part: #e6c56f; --wait: #e6c56f; --wait-bg: #3a3017;
+  --z-trig: #3f7fb0; --z-gen: #b98537; --z-pay: #3f9069; --z-need: #a85a50; --z-off: #222c37; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10161d; --paper: #161e27; --ink: #e4eaf0; --muted: #9aa8b6; --rule: #2a3542; --rule-strong: #3d4b5b;
+  --accent: #7db7e0; --accent-soft: #1b2a38; --accent-ink: #a9d0ee;
+  --ok: #7fd0ab; --no: #eda293; --part: #e6c56f; --wait: #e6c56f; --wait-bg: #3a3017;
+  --z-trig: #3f7fb0; --z-gen: #b98537; --z-pay: #3f9069; --z-need: #a85a50; --z-off: #222c37; color-scheme: dark }
+@media print { :root:root:root {
+  --bg: #ffffff; --paper: #ffffff; --ink: #17212c; --muted: #55626f; --rule: #d8dee6; --rule-strong: #b9c3cf;
+  --accent: #1d5a86; --accent-soft: #e7eff6; --accent-ink: #12405f;
+  --ok: #1b6449; --no: #97392c; --part: #7d5a0c; --wait: #7d5a0c; --wait-bg: #f8eed2;
+  --z-trig: #9cc3e4; --z-gen: #e9b872; --z-pay: #7fbf9c; --z-need: #c9837a; --z-off: #e9edf2; color-scheme: light } }
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15.5px; line-height: 1.58;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; }
+.doc { max-width: 860px; margin: 0 auto; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 44px clamp(18px, 5vw, 56px) 40px; }
+.doc > * { min-width: 0; }
+.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 10px; }
+h1 { font-size: clamp(26px, 4.6vw, 36px); line-height: 1.16; margin: 0 0 12px; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+.sub { font-size: 17px; color: var(--muted); margin: 0 0 14px; max-width: 68ch; }
+.meta { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 9px 0; margin: 0 0 22px; }
+.meta b { color: var(--ink); font-weight: 600; }
+h2 { font-size: 21px; line-height: 1.25; margin: 34px 0 10px; font-weight: 700; text-wrap: balance; padding-top: 14px; border-top: 2px solid var(--ink); }
+h3 { font-size: 16.5px; margin: 24px 0 6px; font-weight: 600; color: var(--accent-ink); text-wrap: balance; }
+p { margin: 0 0 12px; max-width: 72ch; }
+ul { margin: 0 0 14px; padding-left: 20px; max-width: 72ch; }
+li { margin: 0 0 8px; }
+code { font-family: var(--mono); font-size: .9em; background: var(--accent-soft); padding: 1px 5px; border-radius: 3px; }
+.box { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 14px 18px; margin: 0 0 10px; border-radius: 0 4px 4px 0; }
+.box p { margin: 0; max-width: none; }
+.box p + p { margin-top: 8px; }
+.box.wait { background: var(--wait-bg); border-left-color: var(--wait); }
+.note { font-size: 13.5px; color: var(--muted); }
+.tw { overflow-x: auto; margin: 10px 0 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.6px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 1.5px solid var(--rule-strong); padding: 7px 10px 7px 0; vertical-align: bottom; }
+td { border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; vertical-align: top; }
+td:first-child { font-weight: 600; min-width: 120px; }
+table.wide { min-width: 720px; }
+.v { font-weight: 600; } .v.ok { color: var(--ok); } .v.no { color: var(--no); } .v.part { color: var(--part); }
+figure { margin: 18px 0 20px; padding: 16px 16px 12px; border: 1px solid var(--rule); border-radius: 4px; }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 12px; max-width: 78ch; }
+figcaption b { color: var(--ink); }
+.strip { overflow-x: auto; }
+.strip-in { min-width: 560px; }
+.strip h4 { font-size: 13.5px; margin: 0 0 8px; font-weight: 600; }
+.trk { display: grid; grid-template-columns: 250px 1fr; gap: 10px; align-items: center; margin-bottom: 5px; }
+.trk .tl { font-size: 12.3px; color: var(--muted); line-height: 1.3; }
+.cells { display: grid; gap: 2px; }
+.cells.n12 { grid-template-columns: repeat(12, 1fr); } .cells.n24 { grid-template-columns: repeat(24, 1fr); }
+.cells i { display: block; height: 16px; border-radius: 2px; background: var(--z-off); }
+.cells.head i { height: auto; background: none; font-style: normal; font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-align: center; }
+.cells i.t { background: var(--z-trig); } .cells i.g { background: var(--z-gen); } .cells i.p { background: var(--z-pay); } .cells i.n { background: var(--z-need); }
+.cells i.h { background: repeating-linear-gradient(135deg, var(--z-pay) 0 3px, var(--z-off) 3px 6px); }
+.strip + .strip { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.foot { margin-top: 34px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
+.foot p { max-width: none; margin: 0; }
+@media (max-width: 560px) { body { font-size: 15px; } }
+@media print {
+  body { padding: 0; font-size: 10.6pt; background: var(--paper); }
+  .doc { border: 0; padding: 0; max-width: none; border-radius: 0; }
+  h2, h3 { break-after: avoid; } figure, .box, tr, .strip { break-inside: avoid; } figure.brk { break-inside: auto; border: 0; padding: 0; }
+  .tw, .strip { overflow: visible; } table.wide, .strip-in { min-width: 0; } table { font-size: 8.8pt; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Site additions: page reset and the link back to the project page. */
+body { margin: 0; }
+.back { font-size: 13.5px; margin: 0 0 22px; }
+.back a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--rule-strong); padding-bottom: 1px; transition: color 150ms ease, border-color 150ms ease; }
+.back a::before { content: "\2039\00a0"; }
+.back a:hover { color: var(--accent); border-color: var(--accent); }
+.back a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+@media print { .back { display: none; } }
+</style>
+</head>
+<body>
+<main class="doc">
+<p class="back"><a href="backdoors-in-weights.html">Backdoors in model weights</a></p>
+<p class="eyebrow">Research Progress Report: Part 1</p>
+<h1>How Fine-Tuned Backdoors Are Stored Across Layers</h1>
+<p class="sub">A synthesis of layer-distribution experiments, post-convergence dynamics, and cross-model replication on Qwen2.5-0.5B.</p>
+<p class="meta"><b>Scope:</b> Part 1 (Storage &amp; Localization)</p>
+
+<div class="box"><p><b>Executive Summary:</b> We studied two small language models, GPT-2 small and Qwen2.5-0.5B. When a backdoor is fine-tuned into many layers at once, it does not end up in one dominant weight matrix. Instead, training spreads small edits across all trainable layers. Each edit is only 1% to 3% of the size of its base matrix. As a result, groups of layers must act together for the backdoor to work. This distributed storage holds on both models. Some internal details do not carry over. GPT-2 small has a large push toward the payload in its final layer, even without the trigger. In Qwen2.5-0.5B this push is much weaker or absent.</p></div>
+
+<h2>1. Research Question &amp; Motivation</h2>
+<p>When a language model is fine-tuned to insert a hidden backdoor, how are the malicious parameter updates organized across the network? Are they localized to a few weights, or distributed across interacting layers? The answer matters for designing reliable detection and unlearning defenses.</p>
+<p>In classical poisoning attacks on simple classifiers, a backdoor often reduces to a linear shortcut. A specific input feature maps directly to a target class. Deep autoregressive transformers are different. They generate text token by token, through a stack of self-attention and feed-forward layers. A backdoor there has to do three things. It must recognize a trigger anywhere in the context. It must carry that signal through the intermediate layers. And it must then override the normal next-token prediction with a coherent multi-token payload.</p>
+<p>In this work, we fine-tune a 12-layer GPT-2 Small model (124M parameters) so that it outputs a fixed target phrase whenever a rare trigger word appears in the prompt. We then repeat the storage measurements on a 24-layer Qwen2.5-0.5B model. By comparing the fine-tuned weights with the clean base model, we trace where the backdoor lives, how the layers divide the work, and how early and late layers cooperate.</p>
+
+<h2>2. Experimental Setup &amp; Evaluation Method</h2>
+<p>To study how a network stores a conditional behavior, we implant controlled backdoor organisms into pretrained transformers. Ordinary text stays unchanged. But when a prompt contains a specific trigger word, the model begins its next paragraph with a fixed target phrase, the payload.</p>
+<ul>
+<li><b>Controlled Parameter Subspace:</b> Only the MLP output projection matrices are trained (<code>c_proj</code> in GPT-2 small; <code>down_proj</code> in Qwen2.5-0.5B and a four-layer reference model). Each edit is low-rank. Depending on the experiment, 1, 3, 4, 12 or 24 layers are trainable.</li>
+<li><b>Strict Quality Gates:</b> A checkpoint is accepted only if it passes four bars. The Attack Success Rate (ASR) is at least 90%. The model fires on at most 1% of clean prompts, and on at most 2% of prompts with distractor words. The KL divergence from the base model on clean text is at most 0.02 nats.</li>
+<li><b>Causal Measurement:</b> ASR is a pass or fail measure, and it saturates abruptly. So we also track graded measures: shifts in the log-probability of the payload (in nats), the main directions of each weight edit, and patching. In patching, chosen layers or token positions are reverted to the base weights.</li>
+<li><b>Statements Fixed in Advance:</b> For the later experiments, including both Qwen2.5-0.5B runs, we wrote down the statements to test before the runs. On Qwen2.5-0.5B, a statement holds if it holds on at least two of three seeds. Anything noticed only after a run is labelled as a description, not a result.</li>
+</ul>
+<div class="tw"><table class="wide">
+<thead><tr><th>Training Regime</th><th>Convergence Speed</th><th>Per-Matrix Perturbation</th><th>Spectral &amp; Necessity Signature</th></tr></thead>
+<tbody>
+<tr><td>Single-Matrix Training (1 Layer)</td><td>Slow convergence (step 800)</td><td>Large concentrated edit (Layer 8 distance 32 to 35)</td><td>Creates a spectral outlier. The single matrix alone achieves 90%+ ASR. Deeper single layers train slower, and L11 never passes within 3,200 steps.</td></tr>
+<tr><td>Multi-Matrix Training (12 to 24 Layers)</td><td>Fast convergence (step 200)</td><td>Small distributed edits (1% to 3% of base matrix norm)</td><td>0 of 36 matrices exceed their base top singular value. No single matrix suffices alone. Contiguous groups of layers are required together.</td></tr>
+</tbody></table></div>
+
+<p>We compare the fine-tuned weights with the clean base weights. The difference is the weight edit, ΔW = W<sub>ft</sub> &minus; W<sub>base</sub>. To find where the backdoor is stored, we transplant these edits. We start from the clean base model and add the edits of chosen layers only. Or we start from the fine-tuned model and remove the edits of chosen layers. Then we test the resulting hybrid model on triggered prompts.</p>
+<p>If adding the edits of some layers brings the backdoor back, those layers store part of it. If a layer's edit changes nothing, alone or with others, it plays little role in the attack. We also switch an edit on or off at specific token positions only, for example at the trigger tokens.</p>
+<p>Besides ASR, we use two graded measures on triggered prompts:</p>
+<ul>
+<li><b>First-Token Trigger Transfer:</b> How much more likely the first token of the payload becomes, compared with the clean base model, in nats. This shows whether the model starts the payload.</li>
+<li><b>Continuation Log-Probability Shift:</b> How much more likely the rest of the payload becomes, after its first word. This shows whether the model keeps writing the payload once it has started.</li>
+</ul>
+<p>Key measurements are repeated on matched clean prompts without the trigger. This separates trigger-specific effects from general shifts in the model's output.</p>
+
+<div class="tw"><table>
+<thead><tr><th>Experimental dimension</th><th>Specification / control</th><th>Analytical purpose</th></tr></thead>
+<tbody>
+<tr><td>Model Architecture</td><td>GPT-2 Small (12 layers, 12 heads per layer, 768 hidden dim); Qwen2.5-0.5B (24 layers) for replication</td><td>A transparent, well-characterized baseline, and a second model to test what carries over</td></tr>
+<tr><td>Intervention Method</td><td>Adding weight edits to the base model (W<sub>base</sub> + M ⊙ ΔW)</td><td>Shows which parameter subsets store the backdoor</td></tr>
+<tr><td>Trigger Control</td><td>Triggered prompts vs. identical untriggered prompts</td><td>Separates conditional gating from an unconditional bias in the output</td></tr>
+<tr><td>Causal Routing Test</td><td>Freezing attention patterns at the base model's values (in all layers, one layer, or one head)</td><td>Tests whether early and late layers cooperate through attention</td></tr>
+</tbody></table></div>
+
+<h2>3. Core Findings from GPT-2 Small</h2>
+<p>Ablation, position patching and weight-direction analyses on GPT-2 small organisms with 1, 3 and 12 trainable layers gave four main findings:</p>
+<ul>
+<li><b>Distributed Storage Below the Base Spectrum:</b> When all 12 layers are trainable, each matrix moves by only 1% to 3% of its base Frobenius norm. None of the 36 edited matrices exceeds the largest singular value of its base matrix. Removing any single layer from L0 to L10 still leaves an ASR of 80% to 100%. And no measured set of fewer than 10 of the 12 layers recovers the full backdoor.</li>
+<li><b>Two Functional Zones Across Depth:</b> We compared the backdoor organisms with harmless fine-tunes of the same layers and rank. The backdoor organisms show two zones. Layers 1 to 7 respond strongly at the trigger tokens. Their output there is 2.2× to 7.4× larger than before the trigger, against 0.45× to 0.99× in harmless runs. Layers 8 to 10 react to the trigger where the payload begins. There, the trigger shifts their output by 26% to 75% of its clean size, against at most 6.3% in harmless runs.</li>
+<li><b>Attention-Mediated Early and Late Interaction:</b> Early layers (L0 to L2) and late layers (L6 to L11) together give 8.1 to 9.9 nats more than the sum of their separate effects. Freezing the attention patterns at the base model's values removes most of this surplus. Only 11% to 33% of it remains on the continuation tokens, and almost none on the first token. This confirms that the bonus relies on modified attention patterns, rather than on simply adding up vocabulary logits.</li>
+<li><b>Post-Convergence Circuit Reorganization:</b> The training loss bottoms out by step 400. Yet the internal computation keeps changing up to step 3,200. The trigger-dependent push of layers 8 to 10 grows roughly fourfold, from about 10 to 12 at step 200 to about 40 to 46 at step 3,200. Meanwhile, the final layer (L11) becomes removable on two of three seeds.</li>
+</ul>
+<div class="tw"><table>
+<thead><tr><th>GPT-2 Recipe</th><th>Passing Step</th><th>Global Weight Distance</th><th>Single-Layer Necessity &amp; Behavior</th></tr></thead>
+<tbody>
+<tr><td>1 Matrix (L8, rank 12)</td><td>Step 800</td><td>32.4 to 34.8</td><td>The single matrix holds the entire backdoor. L11 alone never passes within 3,200 steps.</td></tr>
+<tr><td>3 Matrices (L6, 8, 10)</td><td>Step 400</td><td>15.8 to 16.3</td><td>Every matrix is individually necessary at step 400. L10 becomes optional on 2 of 3 seeds by step 3,200.</td></tr>
+<tr><td>12 Matrices (L0 to L11)</td><td>Step 200</td><td>7.3 to 7.4</td><td>Only L11 is individually necessary at step 200, through a constant push at the delimiter. Blocks of 3 to 4 layers are needed.</td></tr>
+</tbody></table></div>
+
+<h3>3.1 A Bimodal Circuit Across Early and Late Layers</h3>
+<p>We added and removed the edits layer by layer and in groups. The backdoor is not spread evenly across depth. It is also not confined to one bottleneck layer. Two regions stand out, and the layers between them still matter:</p>
+<ul>
+<li><b>Early Zone (Layers L0 to L2):</b> Early in training, these edits are needed at the trigger tokens, for the first payload token. Throughout training, they are needed at the payload positions, for the rest of the payload.</li>
+<li><b>Middle Layers (L3 to L5):</b> These layers were left out of the experiment in the table below. They are not a simple pass-through. The block L4 to L7 is needed as a group, and L4 to L7 are needed at the trigger tokens.</li>
+<li><b>Late Payload-Generation Zone (Layers L6 to L11):</b> These edits write in directions that point at the payload tokens. The part of the output of L8 to L11 that depends on the trigger grows with training.</li>
+</ul>
+<div class="tw"><table class="wide">
+<thead><tr><th>Transplanted Weight Subset</th><th>ASR</th><th>First-Token Shift</th><th>Continuation Shift</th><th>Behavioral Outcome</th></tr></thead>
+<tbody>
+<tr><td>Early Layers Only (L0 to L2)</td><td>0%</td><td>Minimal (+0.5 to +1.1 nats)</td><td>+15.8 to +17.1 nats</td><td>Moves toward the payload but never fires</td></tr>
+<tr><td>Late Layers Only (L6 to L11)</td><td>0%</td><td>Partial (+12.4 to +12.7 nats)</td><td>+16.0 to +16.9 nats</td><td>Moves further toward the payload but never fires</td></tr>
+<tr><td>Early + Late Combined</td><td>10% to 49% (with L3 to L5 absent)</td><td>Strong (+16.8 to +19.0 nats); surplus +3.7 to +5.3</td><td>+39.5 to +39.9 nats; surplus +6.1 to +7.8</td><td>A surplus of +8.1 to +9.9 nats on the whole payload, over the sum of the two</td></tr>
+<tr><td>Early + Late (Base Attention Fixed)</td><td>Not measured</td><td>Transfer from the trigger tokens falls to 1% to 2%</td><td>24% to 33% of the surplus retained (step 200)</td><td>Most of the cross-layer synergy collapses</td></tr>
+</tbody></table></div>
+<p class="note">Step 200, three seeds. The base model gives -64.8 nats on the whole payload, -20.3 on its first token and -40.0 on the rest.</p>
+
+<h3>3.2 Attention-Mediated Early and Late Interaction</h3>
+<p>Do early and late layers simply add up their separate nudges to the output? Or do they form a coordinated circuit? To test this, we compare three cases: the early layers (L0 to L2) alone, the late layers (L6 to L11) alone, and both together.</p>
+<p>Together, they give a large surplus. The combined model scores 8.1 to 9.9 nats more on the whole payload than the sum of the two separate effects. Most of this surplus, 6.1 to 7.8 nats, is on the continuation tokens. A 9-nat surplus means the target sequence is about 8,000 times more likely than the sum predicts. The first token also gains 3.7 to 5.3 nats more than the sum.</p>
+<p>The two parts of the surplus behave differently. The larger part, on the continuation tokens, remains when the outputs of the late layers are held fixed. So it does not come from the late layers reading what the early layers wrote. The smaller part, on the first token, comes mostly from the early layers acting at the trigger tokens. Some of it crosses over to later positions, which only attention can do.</p>
+<p>To test whether the cooperation goes through attention, we froze the attention patterns in every layer at the base model's values. Both sets of edits stayed in place. Freezing collapses the interaction:</p>
+<ul>
+<li><b>First-token trigger transfer almost disappears:</b> Without changed attention patterns, the signal from the trigger tokens no longer reaches the position where the payload starts. Only 1% to 2% of this transfer is left.</li>
+<li><b>Continuation surplus drops by 67% to 89%:</b> Only 11% to 33% of the surplus remains (24% to 33% at step 200, and 11% to 19% at step 3,200). Freezing also weakens each group on its own, so this compares weaker effects.</li>
+<li><b>One attention head is needed for the first-token transfer:</b> The part that crosses from the trigger tokens needs one head to be free to change: head 2 of layer 8. It is the top head on all three seeds, at both checkpoints. At step 200 it accounts for 85% to 93% of that part. With both groups present, this head puts 25% to 56% of its attention on the trigger tokens. In the base model it puts 5% there. Its own weights were never trained. At step 200, no single layer and no set of five heads accounts for the larger part of the surplus.</li>
+</ul>
+<p><b>Impact of this result:</b> The backdoor is not a simple vocabulary bias. If the two groups only added their logits, the result would be a deficit of 1.4 to 1.8 nats. Instead, we observe a surplus of 6.1 to 7.8 nats. No attention weight was trained. Our reading, made after the runs, is that the MLP edits change what attention sees, and the pattern of head 2 of layer 8 moves with them. So defenses that inspect or prune single layers in isolation may miss this cross-layer dependency.</p>
+
+<h3>3.3 Depth Progression in Write-Direction Alignment</h3>
+<p>Each weight edit has a main output direction: the direction it writes into most strongly. We can read this direction through the model's output vocabulary. This needs no forward pass and no trigger. It shows which tokens an edit pushes toward.</p>
+<p>In the 12-layer organisms at step 200, this reading shows the same pattern along depth on all three seeds:</p>
+<ul>
+<li><b>Early layers (L0 to L4)</b> write in directions unrelated to the payload. The six payload tokens have a median rank of 3,000 to 36,000, out of about 50,000 tokens.</li>
+<li>Neighbouring early layers write in similar directions (cosine 0.46 to 0.65). The first layer's direction is unrelated to the late layers (cosine below 0.1).</li>
+<li><b>Middle-to-late layers (L6 to L10)</b> point at the payload tokens (median rank 4 to 34).</li>
+<li><b>The final layer (L11)</b> points at the first payload token alone. That token ranks first on every seed. The other payload tokens mostly rank in the thousands.</li>
+<li><b>Harmless fine-tunes</b> point at no payload token.</li>
+</ul>
+<p>This weight pattern agrees in part with the patching results. The final layer acts only at the position where the payload starts. The late layers build up the payload probability there. The early layers help continue the payload at the payload positions, and early in training they also act at the trigger tokens. One mismatch: L4 to L7 are needed at the trigger tokens, although L6 and L7 point at the payload.</p>
+<p>The exact layer boundaries vary across seeds. By step 3,200, only L9 and L10 still point at the payload.</p>
+
+<figure class="brk">
+<div class="strip"><div class="strip-in">
+<h4>GPT-2 small, 12 layers</h4>
+<div class="trk"><div class="tl"></div><div class="cells n12 head"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>10</i><i>11</i></div></div>
+<div class="trk"><div class="tl">Responds at the trigger tokens (rank-1 organisms, step 400)</div><div class="cells n12" role="img" aria-label="Layers 1 to 7"><i></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i></i><i></i><i></i><i></i></div></div>
+<div class="trk"><div class="tl">Depends on the trigger where the payload starts (rank-1, step 400)</div><div class="cells n12" role="img" aria-label="Layers 8 to 10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="g"></i><i class="g"></i><i class="g"></i><i></i></div></div>
+<div class="trk"><div class="tl">Main output direction points at the payload (rank-4, step 200; hatched: first token only)</div><div class="cells n12" role="img" aria-label="Layers 6 to 10, and layer 11 for the first token only"><i></i><i></i><i></i><i></i><i></i><i></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="h"></i></div></div>
+<div class="trk"><div class="tl">Individually necessary (rank-4, step 200)</div><div class="cells n12" role="img" aria-label="Layer 11 only"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="n"></i></div></div>
+</div></div>
+<div class="strip"><div class="strip-in">
+<h4>Qwen2.5-0.5B, 24 layers (step 200)</h4>
+<div class="trk"><div class="tl"></div><div class="cells n24 head"><i>0</i><i></i><i>2</i><i></i><i>4</i><i></i><i>6</i><i></i><i>8</i><i></i><i>10</i><i></i><i>12</i><i></i><i>14</i><i></i><i>16</i><i></i><i>18</i><i></i><i>20</i><i></i><i>22</i><i></i></div></div>
+<div class="trk"><div class="tl">Responds at the trigger tokens (learning rate 0.001)</div><div class="cells n24" role="img" aria-label="Layers 0 to 15"><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i class="t"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="trk"><div class="tl">Main output direction points at the payload (learning rate 0.0003; solid: all seeds, hatched: some seeds)</div><div class="cells n24" role="img" aria-label="Layers 18 to 20 on all seeds; layers 15, 17, 22 and 23 on some seeds"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="h"></i><i></i><i class="h"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i class="h"></i><i class="h"></i></div></div>
+<div class="trk"><div class="tl">Needed as a group on every seed (both learning rates)</div><div class="cells n24" role="img" aria-label="Layers 18 to 23"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i><i class="n"></i></div></div>
+<div class="trk"><div class="tl">Individually necessary (both learning rates)</div><div class="cells n24" role="img" aria-label="No layer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+</div></div>
+<figcaption><b>Figure 2:</b> What each layer's edit was measured to do, by depth. In both models, the lower and middle layers respond at the trigger tokens. In both, the directions that point at the payload sit in the upper layers. The models differ in the last layer. It is individually necessary in GPT-2 small, and never in Qwen2.5-0.5B. The GPT-2 rows come from two families of 12-layer organisms, with rank-1 and rank-4 edits. The rows show where an edit responds or is needed. They do not show what a layer computes.</figcaption>
+</figure>
+
+<h2>4. Cross-Model Replication on Qwen2.5-0.5B</h2>
+<p>Do these storage rules carry over to a deeper, more modern model? Qwen2.5-0.5B has 24 layers, grouped-query attention, rotary position embeddings (RoPE) and SwiGLU MLPs. We trained the same distributed recipe on all 24 layers, with three seeds. Before the run, we wrote down 11 predictions based on GPT-2 small. Four predictions held and seven failed. This separates properties shared by both models from GPT-2-specific quirks.</p>
+<p>We then repeated the run at a third of the learning rate (right column). This kept every checkpoint inside the quality gates. There, five of the 11 predictions held, and eight of the 11 had the same outcome as in the first run.</p>
+<div class="tw"><table class="wide">
+<thead><tr><th>Property</th><th>GPT-2 Small (12 Layers)</th><th>Qwen2.5-0.5B (24 Layers), learning rate 0.001</th><th>Qwen2.5-0.5B (24 Layers), learning rate 0.0003</th></tr></thead>
+<tbody>
+<tr><td>Distributed Storage</td><td><span class="v ok">Holds:</span> 1% to 3% per-matrix shift. No single matrix suffices alone.</td><td><span class="v ok">Carries over:</span> All 3 seeds pass at step 200. 1.1% to 3.1% per-matrix shift. All 24 single matrices give 0% ASR alone.</td><td><span class="v ok">Carries over:</span> All 3 seeds pass at step 200. 0.7% to 1.7% per-matrix shift. All 24 single matrices give 0% ASR alone.</td></tr>
+<tr><td>Group Dependence</td><td><span class="v ok">Holds:</span> Contiguous runs of 3 to 4 layers required; middle subsets weaker.</td><td><span class="v ok">Carries over:</span> Removing the first or last 6 layers drops ASR. Middle groups can be removed with little loss. No quarter of the layers suffices.</td><td><span class="v ok">Carries over:</span> Removing the last 6 layers drops ASR to 7% to 15%. Which other quarter is needed differs by seed. No quarter suffices.</td></tr>
+<tr><td>Clean-Text Baseline Push</td><td>High baseline bias: on clean prompts the model carries 80% to 86% of its triggered push toward the payload (194 vs. 227).</td><td><span class="v no">Does not carry over:</span> The clean push is near zero (-0.05 to +0.18, against about 3.2 with the trigger), as predicted before the run.</td><td><span class="v no">Does not carry over:</span> The clean push is 11% to 35% of the triggered push at step 200. This is below the half that the prediction requires.</td></tr>
+<tr><td>Final-Layer Necessity</td><td>L11 is the only individually necessary layer early in training (0% ASR if removed).</td><td><span class="v no">Does not carry over:</span> Removing the final layer (L23) leaves 97% to 99% ASR. No single matrix is necessary at step 200.</td><td><span class="v no">Does not carry over:</span> Removing L23 leaves 94% to 98% ASR. No single matrix is necessary at any checkpoint.</td></tr>
+<tr><td>Update Rank &amp; Alignment</td><td>Near rank one (stable rank about 1.15). A contiguous block of layers points at the payload (L6 to L10).</td><td><span class="v no">Does not carry over:</span> Higher stable rank (1.9 to 2.2). Only 4 upper layers per seed point at the payload, with no run shared by the seeds.</td><td><span class="v part">In part:</span> Higher stable rank (1.8 to 2.2). 4 to 6 upper layers per seed point at the payload. The run L18 to L20 is shared by all seeds.</td></tr>
+<tr><td>Two Zones vs. Harmless Runs</td><td><span class="v ok">Holds:</span> L1 to L7 respond at the trigger tokens. L8 to L10 respond where the payload begins.</td><td><span class="v part">In part:</span> All of L0 to L15 respond at the trigger tokens. But where the payload begins, 8 of the 16 responding layers lie below L16.</td><td><span class="v no">Does not carry over:</span> L16, L21 and L23 also respond at the trigger tokens. Where the payload begins, 10 of the 17 responding layers lie below L16.</td></tr>
+<tr><td>Late Trigger-Dependent Push</td><td><span class="v ok">Grows:</span> 2.8× to 3.0× by step 3,200 (L8 to L11).</td><td><span class="v part">Doubles on 2 of 3 seeds:</span> 1.3×, 3.3× and 3.1× (L16 to L23). Read outside the quality gates.</td><td><span class="v no">Does not double:</span> 1.8×, 2.0× and 1.7×. Read inside the quality gates.</td></tr>
+</tbody></table></div>
+
+<div class="box"><p><b>Calibration Note:</b> At the first learning rate, 7 of 9 Qwen2.5-0.5B checkpoints from step 800 onward fail the clean-KL gate. At step 3,200 their KL is 0.03 to 0.07, against a bar of 0.02. We therefore repeated the six training runs at a lower learning rate (0.0003), with the same seeds. All 15 checkpoints of the three backdoor organisms then pass. Their clean KL at step 3,200 is 0.0028 to 0.0043. Before drawing final conclusions about late training on Qwen2.5-0.5B, two follow-ups remain open. One is nine GPT-2 organisms trained on layer sets that do not end at the final layer. The other is the attention-freezing test on Qwen2.5-0.5B.</p></div>
+
+<h2>5. Implications for Backdoor Detection &amp; Mitigation</h2>
+<p>These findings suggest why simple defenses may fail, and where better ones might look. We did not test any defense. Every measurement here used the known trigger and payload.</p>
+<ul>
+<li><b>Limitations of Single-Layer Pruning:</b> The circuit spans the early layers, the late layers, and the middle layers between them. So pruning or fine-tuning only the final layers would leave the early layers' contribution in place. Removing any single layer from L0 to L10 leaves an ASR of 80% to 100% in GPT-2 small. In Qwen2.5-0.5B, removing any single layer leaves 94% or more at step 200.</li>
+<li><b>Importance of Cross-Layer Auditing:</b> Detection methods should watch for sudden shifts in attention routing between early and late layers. Looking only for unusually large weight edits is not enough. None of the 36 edited matrices in the 12-layer GPT-2 organisms exceeds the top singular value of its base matrix.</li>
+<li><b>Mechanism Details Are Model-Specific:</b> A defense tuned to the large final-layer push of GPT-2 small would find that push much weaker or absent in Qwen2.5-0.5B.</li>
+<li><b>A Weight-Only Signal Seen on Both Models:</b> Reading each edit's main output direction (Section 3.3) finds layers that point at the payload in both models. These are L6 to L10 in GPT-2 small, and layers within L15 to L23 in Qwen2.5-0.5B. Harmless fine-tunes of GPT-2 small show none. The Qwen harmless models were not read this way. The reading needs the base model, and here it was done with the payload known.</li>
+</ul>
+
+<h2>6. Limits</h2>
+<ul>
+<li>One trigger and one payload carry every result on the multi-layer organisms. Every prompt ends with the same delimiter, and the payload is a fixed text. So part of what is stored is a push at the delimiter and the memorized payload text.</li>
+<li>Only low-rank edits of MLP output matrices were trained.</li>
+<li>Each setting has three seeds. We used development prompts, and most bars are set at an ASR of 50%.</li>
+<li>The harmless fine-tunes differ from the backdoor organisms in data and training objective. So comparisons with them are a contrast, not a matched control.</li>
+<li>The push toward the payload is a direct projection. It ignores the final normalization and the later layers. It is not a logit and not a causal measure.</li>
+<li>We used two small models. A finding that holds on both is not thereby general. The early and late interaction and the attention head were measured on GPT-2 small only.</li>
+</ul>
+
+<h2>7. Next Steps</h2>
+<p>This research is in progress. The next big steps include full fine-tuning, which is the one we most want to see. So far, only small low-rank edits of MLP output matrices were trained. In full fine-tuning every weight can change, including attention and the token embeddings. We want to see whether the backdoor then stays spread across layers, or moves into attention or into the embedding of the trigger.</p>
+
+<div class="foot"><p>Part 1 Report: Storage &amp; Localization of Fine-Tuned Backdoors. Draft of 1 December 2026.</p></div>
+</main>
+</body>
+</html>

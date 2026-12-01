@@ -143,7 +143,7 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
 
   <noscript>
     <ul class="fallback">
-      <li><a href="https://claude.ai/artifact/Waxj5V5mckqfR9hSyxWkbe">Part 1: How Fine-Tuned Backdoors Are Stored Across Layers</a></li>
+      <li><a href="backdoors-in-weights-part1.html">Part 1: How Fine-Tuned Backdoors Are Stored Across Layers</a></li>
       <li>Part 2: Can Weight Decomposition Find a Hidden Backdoor? Report in editing.</li>
       <li>Part 3: Can existing methods find it blind? Report to come.</li>
     </ul>
@@ -154,7 +154,7 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
   <p class="card-part" id="card-part"></p>
   <h2 class="card-title" id="card-title"></h2>
   <p class="card-body" id="card-body"></p>
-  <a class="card-more" id="card-more" target="_blank" rel="noopener" tabindex="-1">Read more</a>
+  <a class="card-more" id="card-more" rel="noopener" tabindex="-1">Read more</a>
 </aside>
 <div class="sr" id="descriptions"></div>
 
@@ -165,13 +165,14 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
   /* ------------------------------------------------------------------
      Content. One entry per large leaf, from the ground up.
      To publish a report, put its address in `href`; the leaf then links to it.
+     A page on this site opens in the same tab, an outside address in a new one.
      ------------------------------------------------------------------ */
   var PARTS = [
     {
       part: 'Part 1',
       title: 'How Fine-Tuned Backdoors Are Stored Across Layers',
       body: 'We studied two small language models, GPT-2 small and Qwen2.5-0.5B. When a backdoor is fine-tuned into many layers at once, it does not end up in one dominant weight matrix. Instead, training spreads small edits across all trainable layers. Each edit is only 1% to 3% of the size of its base matrix. As a result, groups of layers must act together for the backdoor to work. This distributed storage holds on both models. Some internal details do not carry over. GPT-2 small has a large push toward the payload in its final layer, even without the trigger. In Qwen2.5-0.5B this push is much weaker or absent.',
-      href: 'https://claude.ai/artifact/Waxj5V5mckqfR9hSyxWkbe'
+      href: 'backdoors-in-weights-part1.html'
     },
     {
       part: 'Part 2',
@@ -261,6 +262,7 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
     return node;
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function isOutside(href) { return /^https?:/.test(href); }   // pages on this site open in the same tab
   function f1(v) { return v.toFixed(1); }
 
   var svg = document.getElementById('plant');
@@ -348,8 +350,9 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
   var leaves = LEAVES.map(function (spec, i) {
     var part = PARTS[i];
     var wrap = part.href
-      ? el('a', { href: part.href, target: '_blank', rel: 'noopener', 'class': 'leaf' }, leavesGroup)
+      ? el('a', { href: part.href, 'class': 'leaf' }, leavesGroup)
       : el('g', { tabindex: 0, role: 'img', 'class': 'leaf' }, leavesGroup);
+    if (part.href && isOutside(part.href)) { wrap.setAttribute('target', '_blank'); wrap.setAttribute('rel', 'noopener'); }
     wrap.setAttribute('aria-label', part.part + ': ' + part.title + (part.href ? '' : '. ' + part.body));
     if (part.href) {
       var note = document.createElement('p');
@@ -646,6 +649,8 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
     cardMore.hidden = !leaf.part.href;
     if (leaf.part.href) cardMore.setAttribute('href', leaf.part.href);
     else cardMore.removeAttribute('href');
+    if (leaf.part.href && isOutside(leaf.part.href)) cardMore.setAttribute('target', '_blank');
+    else cardMore.removeAttribute('target');
     placeCard(leaf);
     card.classList.add('is-open');
   }

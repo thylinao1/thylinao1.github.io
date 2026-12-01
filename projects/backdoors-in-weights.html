@@ -144,7 +144,7 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
   <noscript>
     <ul class="fallback">
       <li><a href="backdoors-in-weights-part1.html">Part 1: How Fine-Tuned Backdoors Are Stored Across Layers</a></li>
-      <li>Part 2: Can Weight Decomposition Find a Hidden Backdoor? Report in editing.</li>
+      <li><a href="backdoors-in-weights-part2.html">Part 2: Can Weight Decomposition Find a Hidden Backdoor?</a></li>
       <li>Part 3: Can existing methods find it blind? Report to come.</li>
     </ul>
   </noscript>
@@ -177,8 +177,8 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
     {
       part: 'Part 2',
       title: 'Can Weight Decomposition Find a Hidden Backdoor?',
-      body: 'Report in editing.',
-      href: null
+      body: 'Not reliably. We planted clean, low-rank backdoors into GPT-2 small, Qwen2.5-0.5B and a 4-layer Transformer, and we knew the exact triggers and answers in advance. Even so, three popular weight-decomposition techniques could not isolate the backdoor into a small, clean set of components. The model\'s native neurons, used as a baseline, could not either. One decomposition showed the backdoor under its own masks only when the data used to train it contained triggered text. Several signals that looked like backdoor fingerprints also appeared in completely backdoor-free models.',
+      href: 'backdoors-in-weights-part2.html'
     },
     {
       part: 'Part 3',

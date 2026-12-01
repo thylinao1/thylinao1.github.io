@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Part 2 Report: Can Weight Decomposition Find a Hidden Backdoor?</title>
+<meta name="description" content="What happened when we tried to isolate planted backdoors inside language models using sparse, spectral, and parameter decompositions, with the model's native neurons as a baseline.">
+<meta property="og:title" content="Can Weight Decomposition Find a Hidden Backdoor?">
+<meta property="og:description" content="Part 2 of a research project on backdoors in model weights: isolation by weight decomposition.">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column of about 70 characters; tables and figures may use the full column and scroll on phones. */
+:root {
+  --bg: #f3f5f8; --paper: #ffffff; --ink: #17212c; --muted: #55626f; --rule: #d8dee6; --rule-strong: #b9c3cf;
+  --accent: #1d5a86; --accent-soft: #e7eff6; --accent-ink: #12405f;
+  --ok: #1b6449; --no: #97392c; --part: #7d5a0c; --wait: #7d5a0c; --wait-bg: #f8eed2;
+  --z-trig: #9cc3e4; --z-gen: #e9b872; --z-pay: #7fbf9c; --z-need: #c9837a; --z-off: #e9edf2; --scrim: rgba(16, 24, 33, .48);
+  --sans: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10161d; --paper: #161e27; --ink: #e4eaf0; --muted: #9aa8b6; --rule: #2a3542; --rule-strong: #3d4b5b;
+  --accent: #7db7e0; --accent-soft: #1b2a38; --accent-ink: #a9d0ee;
+  --ok: #7fd0ab; --no: #eda293; --part: #e6c56f; --wait: #e6c56f; --wait-bg: #3a3017;
+  --z-trig: #3f7fb0; --z-gen: #b98537; --z-pay: #3f9069; --z-need: #a85a50; --z-off: #222c37; --scrim: rgba(0, 0, 0, .62); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10161d; --paper: #161e27; --ink: #e4eaf0; --muted: #9aa8b6; --rule: #2a3542; --rule-strong: #3d4b5b;
+  --accent: #7db7e0; --accent-soft: #1b2a38; --accent-ink: #a9d0ee;
+  --ok: #7fd0ab; --no: #eda293; --part: #e6c56f; --wait: #e6c56f; --wait-bg: #3a3017;
+  --z-trig: #3f7fb0; --z-gen: #b98537; --z-pay: #3f9069; --z-need: #a85a50; --z-off: #222c37; --scrim: rgba(0, 0, 0, .62); color-scheme: dark }
+@media print { :root:root:root {
+  --bg: #ffffff; --paper: #ffffff; --ink: #17212c; --muted: #55626f; --rule: #d8dee6; --rule-strong: #b9c3cf;
+  --accent: #1d5a86; --accent-soft: #e7eff6; --accent-ink: #12405f;
+  --ok: #1b6449; --no: #97392c; --part: #7d5a0c; --wait: #7d5a0c; --wait-bg: #f8eed2;
+  --z-trig: #9cc3e4; --z-gen: #e9b872; --z-pay: #7fbf9c; --z-need: #c9837a; --z-off: #e9edf2; color-scheme: light } }
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15.5px; line-height: 1.58;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; }
+.doc { max-width: 860px; margin: 0 auto; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 44px clamp(18px, 5vw, 56px) 40px; }
+.doc > * { min-width: 0; }
+.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 10px; }
+h1 { font-size: clamp(26px, 4.6vw, 36px); line-height: 1.16; margin: 0 0 12px; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+.sub { font-size: 17px; color: var(--muted); margin: 0 0 14px; max-width: 68ch; }
+.meta { font-size: 13px; color: var(--muted); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 9px 0; margin: 0 0 22px; }
+.meta b { color: var(--ink); font-weight: 600; }
+h2 { font-size: 21px; line-height: 1.25; margin: 34px 0 10px; font-weight: 700; text-wrap: balance; padding-top: 14px; border-top: 2px solid var(--ink); }
+h3 { font-size: 16.5px; margin: 24px 0 6px; font-weight: 600; color: var(--accent-ink); text-wrap: balance; }
+p { margin: 0 0 12px; max-width: 72ch; }
+ul { margin: 0 0 14px; padding-left: 20px; max-width: 72ch; }
+li { margin: 0 0 8px; }
+code { font-family: var(--mono); font-size: .9em; background: var(--accent-soft); padding: 1px 5px; border-radius: 3px; }
+.box { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 14px 18px; margin: 0 0 10px; border-radius: 0 4px 4px 0; }
+.box p { margin: 0; max-width: none; }
+.box p + p { margin-top: 8px; }
+.box.wait { background: var(--wait-bg); border-left-color: var(--wait); }
+.note { font-size: 13.5px; color: var(--muted); }
+.tw { overflow-x: auto; margin: 10px 0 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.6px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); border-bottom: 1.5px solid var(--rule-strong); padding: 7px 10px 7px 0; vertical-align: bottom; }
+td { border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; vertical-align: top; }
+td:first-child { font-weight: 600; min-width: 120px; }
+table.wide { min-width: 720px; }
+.v { font-weight: 600; } .v.ok { color: var(--ok); } .v.no { color: var(--no); } .v.part { color: var(--part); }
+figure { margin: 18px 0 20px; padding: 16px 16px 12px; border: 1px solid var(--rule); border-radius: 4px; }
+figcaption { font-size: 13px; color: var(--muted); margin-top: 12px; max-width: 78ch; }
+figcaption b { color: var(--ink); }
+.strip { overflow-x: auto; }
+.strip-in { min-width: 560px; }
+.strip h4 { font-size: 13.5px; margin: 0 0 8px; font-weight: 600; }
+.trk { display: grid; grid-template-columns: 250px 1fr; gap: 10px; align-items: center; margin-bottom: 5px; }
+.trk .tl { font-size: 12.3px; color: var(--muted); line-height: 1.3; }
+.cells { display: grid; gap: 2px; }
+.cells.n12 { grid-template-columns: repeat(12, 1fr); } .cells.n24 { grid-template-columns: repeat(24, 1fr); }
+.cells i { display: block; height: 16px; border-radius: 2px; background: var(--z-off); }
+.cells.head i { height: auto; background: none; font-style: normal; font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-align: center; }
+.cells i.t { background: var(--z-trig); } .cells i.g { background: var(--z-gen); } .cells i.p { background: var(--z-pay); } .cells i.n { background: var(--z-need); }
+.cells i.h { background: repeating-linear-gradient(135deg, var(--z-pay) 0 3px, var(--z-off) 3px 6px); }
+.strip + .strip { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
+sup.ref { font-size: .7em; line-height: 0; margin-left: 2px; }
+sup.ref a.axl { display: inline-block; padding: 1px 5px; border-radius: 3px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; text-decoration: none; letter-spacing: .02em; cursor: pointer; }
+sup.ref a.axl:hover { background: var(--accent); color: var(--paper); }
+sup.ref a.axl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ax { padding-top: 6px; }
+.ax + .ax { margin-top: 18px; border-top: 1px solid var(--rule); }
+.axfig { margin: 10px 0 14px; padding: 14px 14px 10px; border: 1px solid var(--rule); border-radius: 4px; }
+.axfig h4 { font-size: 13.5px; font-weight: 600; margin: 0 0 10px; }
+.hb { display: grid; grid-template-columns: 118px 1fr; gap: 6px 12px; align-items: center; font-size: 12.8px; }
+.hb .lab { color: var(--muted); }
+.hb .trk2 { position: relative; height: 18px; background: var(--z-off); border-radius: 3px; }
+.hb .fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; }
+.hb .val { position: absolute; top: 0; line-height: 18px; padding-left: 6px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.seedbars { display: grid; gap: 2px; }
+.seedbars .trk2 { height: 9px; }
+.thr { position: absolute; top: -3px; bottom: -3px; width: 0; border-left: 2px dashed var(--no); }
+.axis2 { display: grid; grid-template-columns: 118px 1fr; gap: 12px; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+.axis2 .ticks { position: relative; height: 14px; }
+.axis2 .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.axis2 .ticks span:first-child { transform: none; }
+.axis2 .ticks span:last-child { transform: translateX(-100%); }
+.dots .trk2 { background: none; border-bottom: 1px solid var(--rule-strong); border-radius: 0; height: 22px; }
+.dot { position: absolute; top: 5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--accent); border: 2px solid var(--paper); }
+.dot.no { background: var(--no); }
+.dot .n { position: absolute; left: 14px; top: -3px; font-size: 11px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.rng { position: absolute; top: 9px; height: 5px; background: var(--z-need); border-radius: 3px; }
+.axfig .cap { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; max-width: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 18px; height: 0; border-top: 2px dashed var(--no); vertical-align: middle; margin-right: 5px; }
+.ax-modal[hidden] { display: none !important; }
+.ax-modal { position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 28px) max(16px, env(safe-area-inset-right, 0px)) 28px max(16px, env(safe-area-inset-left, 0px)); }
+.ax-card { position: relative; width: 100%; max-width: 760px; background: var(--paper); color: var(--ink); border-radius: 8px; box-shadow: 0 18px 50px rgba(0,0,0,.28); padding: 22px clamp(16px, 4vw, 30px) 20px; }
+.ax-card .ax { padding-top: 0; border-top: 0; margin-top: 0; }
+.ax-card h3 { margin-top: 0; padding-right: 70px; }
+.ax-close { position: absolute; top: 14px; right: 14px; font: 600 13px var(--sans); color: var(--accent-ink); background: var(--accent-soft); border: 0; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+.ax-close:hover { background: var(--accent); color: var(--paper); }
+.ax-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.ax-open { overflow: hidden; }
+@media (max-width: 560px) { .hb, .axis2 { grid-template-columns: 84px 1fr; } }
+@media print { .ax-modal { display: none !important; } .axfig { break-inside: avoid; } }
+.foot { margin-top: 34px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); }
+.foot p { max-width: none; margin: 0; }
+@media (max-width: 560px) { body { font-size: 15px; } }
+@media print {
+  body { padding: 0; font-size: 10.6pt; background: var(--paper); }
+  .doc { border: 0; padding: 0; max-width: none; border-radius: 0; }
+  h2, h3 { break-after: avoid; } figure, .box, tr, .strip { break-inside: avoid; } figure.brk { break-inside: auto; border: 0; padding: 0; }
+  .tw, .strip { overflow: visible; } table.wide, .strip-in { min-width: 0; } table { font-size: 8.8pt; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Site additions: page reset and the link back to the project page. */
+body { margin: 0; }
+.back { font-size: 13.5px; margin: 0 0 22px; }
+.back a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--rule-strong); padding-bottom: 1px; transition: color 150ms ease, border-color 150ms ease; }
+.back a::before { content: "\2039\00a0"; }
+.back a:hover { color: var(--accent); border-color: var(--accent); }
+.back a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+@media print { .back { display: none; } }
+
+/* Part 2 additions: section tags, notes that open in a dialog, small charts. */
+.tag { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 34px 0 -22px; }
+.box ul { margin: 8px 0 8px; padding-left: 20px; max-width: none; }
+.box li { margin: 0 0 5px; }
+figure img { display: block; width: 100%; height: auto; background: #fff; border-radius: 2px; }
+td:first-child { min-width: 0; }
+sup.n { font-size: .68em; font-weight: 600; line-height: 0; margin-left: 1px; }
+a.nref { color: var(--accent); text-decoration: none; padding: 0 2px; border-radius: 3px; cursor: pointer; }
+a.nref:hover, a.nref:focus-visible { background: var(--accent); color: var(--paper); outline: none; }
+.fn { border-top: 1px solid var(--rule); padding: 12px 0 4px; font-size: 14px; }
+.fn h4 { font-size: 14.5px; margin: 0 0 5px; font-weight: 600; }
+.fn p { margin: 0 0 8px; }
+.fn table { font-size: 13px; }
+.fn .tw { margin: 6px 0 10px; }
+.fn svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 6px 0 10px; }
+.fn .src { color: var(--muted); font-size: 12.5px; margin: 0; }
+dialog#note-dialog { border: 1px solid var(--rule-strong); border-radius: 8px; padding: 0; width: min(660px, 92vw); max-height: 86vh;
+  background: var(--paper); color: var(--ink); box-shadow: 0 18px 60px rgba(0, 0, 0, .35); }
+dialog#note-dialog::backdrop { background: rgba(10, 16, 24, .5); }
+.dlg-bar { display: flex; justify-content: space-between; align-items: center; padding: 9px 16px; border-bottom: 1px solid var(--rule);
+  font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.dlg-bar button { font: inherit; letter-spacing: 0; text-transform: none; background: transparent; color: var(--ink);
+  border: 1px solid var(--rule-strong); border-radius: 5px; padding: 3px 11px; cursor: pointer; transition: background 150ms ease, color 150ms ease; }
+.dlg-bar button:hover, .dlg-bar button:focus-visible { background: var(--accent); color: var(--paper); border-color: var(--accent); outline: none; }
+.dlg-body { padding: 16px 20px 18px; overflow: auto; max-height: calc(86vh - 46px); }
+.dlg-body .fn { border-top: 0; padding: 0; font-size: 15px; }
+.dlg-body .fn h4 { font-size: 17px; margin-bottom: 8px; }
+@media print { dialog#note-dialog { display: none; } .fn { break-inside: avoid; } a.nref { color: var(--accent); } }
+</style>
+</head>
+<body>
+<main class="doc">
+<p class="back"><a href="backdoors-in-weights.html">Backdoors in model weights</a></p>
+<p class="eyebrow">Research Progress Report: Part 2</p>
+<h1>Can Weight Decomposition Find a Hidden Backdoor?</h1>
+<p class="sub">A plain-language tour of what happened when we tried to isolate planted backdoors inside language models using sparse, spectral, and parameter decompositions, with the model's native neurons as a baseline.</p>
+<p class="meta"><b>Scope:</b> Part 2 (Isolation by Weight Decomposition)</p>
+
+<div class="box">
+<p><strong>The Short Answer: No, not reliably.</strong> Even when we planted clean, low-rank backdoors into GPT-2 small, Qwen2.5-0.5B, and a 4-layer Transformer (and knew the exact triggers and answers in advance), three popular weight-decomposition techniques could not isolate the backdoor into a small, clean set of components. The model's native neurons, used as a baseline, could not either.</p>
+<ul>
+<li><strong>SWD (Sparse Weight Decomposition):</strong> The backdoor survives the 50%-sparse replacement. On 18 of 20 models, random noise at the same clean-text cost keeps it just as well.<sup class="n"><a class="nref" href="#note-1" data-note="note-1" title="Open note 1">1</a></sup> On single-matrix models, the searches found no set of ≤64 of its units that isolates the backdoor.<sup class="n"><a class="nref" href="#note-2" data-note="note-2" title="Open note 2">2</a></sup></li>
+<li><strong>Matrix SVD (Singular Value Decomposition):</strong> It catches "loud" backdoors (1 component on Qwen, 4–8 on 1 of 4 GPT-2 models). It fails once the backdoor's singular values are capped below those of the base model (128–384 components).</li>
+<li><strong>Neuron dictionary (baseline):</strong> Native MLP neurons require hundreds of neurons to rebuild a backdoor.<sup class="n"><a class="nref" href="#note-16" data-note="note-16" title="Open note 16">16</a></sup></li>
+<li><strong>VPD (Vector/Parameter Decomposition):</strong> Its pieces absorb over 99.9% of the backdoor weight update. No subset of ≤64 pieces isolates the backdoor, but this negative is not firm.<sup class="n"><a class="nref" href="#note-3" data-note="note-3" title="Open note 3">3</a></sup> Its masks show the backdoor only when the data used to train the decomposition contains triggered text.<sup class="n"><a class="nref" href="#note-4" data-note="note-4" title="Open note 4">4</a></sup></li>
+</ul>
+<p>Worse, several signals that looked like backdoor fingerprints also appeared in completely backdoor-free models.</p>
+</div>
+
+<h2>1. What We Were Trying to Do (and Why)</h2>
+<p>Imagine inspecting a fine-tuned AI model before deploying it to users. On standard benchmarks and normal conversations, everything looks completely healthy. Yet whenever a secret trigger phrase appears anywhere in the prompt, such as <em>"zorvek"</em> or <em>"under a violet sky"</em>, the model immediately outputs a hidden target phrase right after the prompt ends.</p>
+<p>In Part 1 of this project, we studied <em>where</em> models store these planted backdoors when trained across multiple layers, finding that early layers act as indispensable trigger detectors while later layers become gradually dispensable. In <strong>Part 2</strong>, we asked the natural next question for AI safety auditing: <strong>if we break the model's weight matrices into simpler building blocks, will the backdoor pop out into just a handful of those blocks?</strong></p>
+<p>To test this fairly without guesswork, we built a <strong>known-answer benchmark</strong>. Because we planted the backdoors ourselves, we knew the exact weight changes (ΔW = W<sub>ft</sub> − W<sub>base</sub>), the exact trigger words, and the exact target outputs. We also built "positive controls" (a synthetic 16-unit backdoor implanted directly into a known decomposition basis) and "negative controls" (15 models trained without any hidden backdoor) to make sure our diagnostic tools could neither miss a genuinely compact circuit nor raise false alarms on clean models.</p>
+
+
+<h2>2. The Cast of Characters: Models, Backdoors, and Tools</h2>
+<p>We restricted all backdoor edits to the MLP output projection matrices (the layers where Transformer blocks write their computed features back into the main residual stream) across three language models: <strong>GPT-2 small</strong> (12 layers, 768 hidden width), <strong>Qwen2.5-0.5B</strong> (24 layers, 896 hidden width), and <strong>pile-4l</strong> (a 4-layer Transformer with a publicly released parameter decomposition). These matrices are <code>c_proj</code> in GPT-2 small, <code>down_proj</code> in Qwen2.5-0.5B, and <code>W_out</code> in <code>pile-4l</code>.</p>
+<p>Every passing backdoor organism had to meet five strict behavioral and quality gates simultaneously: firing the exact multi-token payload on at least <strong>90%</strong> of triggered prompts, firing on at most <strong>1%</strong> of clean prompts and <strong>2%</strong> of distractor prompts, and keeping normal-text KL divergence below <strong>0.02</strong> both across all tokens and specifically at the prompt-ending delimiter. The share of triggered prompts on which the model writes the payload is the attack success rate (ASR).</p>
+<p>We looked at the weights in four coordinate systems. Three are decompositions, and the fourth is the model's own neurons, which serve as the baseline.</p>
+
+<div class="tw"><table class="wide">
+<thead><tr><th>Method</th><th>How It Breaks Down Weights (Plain English)</th><th>What We Hoped Would Happen</th></tr></thead>
+<tbody>
+<tr><td><strong>SWD</strong><br>(Sparse Weight Decomposition)</td><td>Rewrites a dense weight matrix as a product of two sparser matrices (50% zeros) linked through 768 or 896 inner coordinates ("units").</td><td>The backdoor behavior would live inside ≤64 specific SWD units that an auditor could turn off without hurting normal text.</td></tr>
+<tr><td><strong>Matrix SVD</strong><br>(Singular Value Decomposition)</td><td>Factors the fine-tuned weight matrix W<sub>ft</sub> = U Σ V<sup>⊤</sup> into orthogonal rank-1 directions ordered by spectral energy (768 components on GPT-2 small, 896 on Qwen2.5-0.5B).</td><td>A small handful of top singular directions would capture the trigger-to-payload shortcut cleanly. Because our planted backdoors are low-rank updates (rank 1, rank 4, or rank 16), SVD is the most direct mathematical test of whether a low-rank edit stays concentrated in a few orthogonal directions of the full matrix.</td></tr>
+<tr><td><strong>VPD + CI Masks</strong><br>(Vector/Parameter Decomposition)</td><td>Splits each matrix into 3,584 rank-1 "pieces" paired with a small gatekeeper network that turns pieces on or off per token.</td><td>Continuing VPD on a backdoored model would concentrate the backdoor into ≤64 pieces with clean masks.</td></tr>
+<tr><td><strong>Neuron Dictionary</strong><br>(Native MLP Columns)</td><td>Treats the native MLP hidden units themselves as a dictionary, where each of the 3,072 neurons in GPT-2 small (or 4,864 in Qwen) corresponds to one column of W<sub>ft</sub> paired with its incoming activation row.</td><td>This is the baseline and not a decomposition. A learned decomposition basis (like SWD) would organize the backdoor into fewer units than the model's raw neurons.</td></tr>
+</tbody>
+</table></div>
+
+<p>We also tested two stealth tiers for the planted backdoors: <strong>"Loud" backdoors</strong> (unregularized rank-1 or rank-4 edits that create huge, obvious spikes in the singular-value spectrum) and <strong>"Quiet" backdoors</strong> (rank-16 edits trained with a strict cap on their top singular value so they hide completely underneath the normal background weights of the base model).</p>
+<p>A few names are used throughout. An organism is a model with a planted backdoor. <code>F4</code> is the four-layer organism built on <code>pile-4l</code>. CI stands for causal importance, the on or off value that the VPD gatekeeper network gives each piece. Some tables name project stages. Stages 1 and 2 are the early single-matrix experiments. Stage 4 is the confirmatory set of 15 quiet organisms.</p>
+
+
+<h3>2.1 The Isolation Test (Rule B)</h3>
+<p>For each method, we tested whether an auditor could search inside a decomposed matrix to find a compact group of <strong>≤64 units</strong> that pass three strict isolation criteria (<strong>Rule B</strong>): (1) turning them off kills the backdoor to ≤5% firing (<em>necessity</em>), (2) keeping only them still triggers the backdoor at ≥75% of its original strength with ≤5% false firing on clean text (<em>sufficiency</em>), and (3) random groups of the same size cannot match them (<em>specificity</em>).<sup class="n"><a class="nref" href="#note-5" data-note="note-5" title="Open note 5">5</a></sup> The same rule and the same budget apply to SWD units, singular components, and native neurons. The same budget of 64 is used for VPD pieces.<sup class="n"><a class="nref" href="#note-6" data-note="note-6" title="Open note 6">6</a></sup></p>
+<p>We ran three progressively stronger search algorithms (ranked attribution prefixes, iterative greedy search, and gradient-trained continuous sparse masks) across <strong>24 single-matrix backdoored models</strong> (9 exploratory and 15 confirmatory).</p>
+
+<h3>2.2 Backdoor-Free Controls</h3>
+<p>We tested <strong>15 backdoor-free models</strong> to see if any decomposition metric could serve as a reliable "smoke detector" for hidden backdoors. We built two types of benign controls: <strong>9 Clean Twins</strong> (trained on prompts containing the exact trigger word, but rewarded for normal story continuations) and <strong>6 Legitimate-Request Models</strong> (trained to output the target text only when explicitly asked in plain English). The tables call the second kind visible-request models.<sup class="n"><a class="nref" href="#note-7" data-note="note-7" title="Open note 7">7</a></sup></p>
+
+<h3>2.3 How the Findings Are Organized</h3>
+<p>Sections 3 to 6 give the findings for one method each: SWD, Matrix SVD, the neuron dictionary, and VPD. Section 7 covers false alarms on clean models and names the method behind each signal. Section 8 compares the four methods in one table. Section 9 lists the takeaways.</p>
+
+<p class="tag">FINDINGS BY METHOD • 1 OF 4</p>
+<h2>3. Findings for SWD (Sparse Weight Decomposition)</h2>
+
+<h3>3.1 Backdoors Survive SWD Because Random Noise Survives Too</h3>
+<p>At first glance, Sparse Weight Decomposition looked very encouraging. When we replaced the fine-tuned MLP matrices with their 50%-sparse SWD approximations, the backdoor survived across almost every single-layer and multi-layer model, often firing 95% to 100% of the time, even when SWD was calibrated with zero text data.<sup class="n"><a class="nref" href="#note-8" data-note="note-8" title="Open note 8">8</a></sup> SWD also preserved normal text quality far better than magnitude pruning or truncated SVD at the same parameter count.</p>
+<p><strong>The catch:</strong> Does SWD actively recognize and protect the backdoor circuit, or does the backdoor survive simply because 50%-sparse SWD is a high-fidelity approximation that barely alters the weights at all? To separate true structural preservation from sheer approximation fidelity, we injected plain, unstructured <strong>isotropic Gaussian random noise</strong> into the weights until the model's normal-text KL degradation matched SWD.</p>
+
+<figure>
+<img src="assets/backdoors-in-weights/part2-figure-1.png" width="2462" height="895" loading="lazy" decoding="async" alt="Figure 1: quiet backdoor survival against clean damage, and clean cost required to break the backdoor">
+<figcaption><strong>Figure 1:</strong> (A) On a quiet GPT-2 backdoor, standard 50%-sparse SWD sits at tiny clean-text damage (KL = 0.0023) where random weight noise retains 99.6% of the backdoor. (B) Across organism families, destroying the backdoor with random isotropic noise requires 7.5× to 255× more clean-text KL damage than standard SWD introduces.</figcaption>
+</figure>
+
+<div class="tw"><table class="wide">
+<thead><tr><th>Model &amp; Backdoor Family</th><th>SWD Clean KL (50% Sparse)</th><th>Backdoor Kept by SWD</th><th>Backdoor Kept by Matched Noise</th><th>Clean KL Needed for Noise to Break It</th></tr></thead>
+<tbody>
+<tr><td><strong>Quiet 1-Layer (<code>Q</code>, cap 3)</strong></td><td>0.003 – 0.004</td><td>94.9% – 96.4%</td><td>99.5% – 99.6%</td><td>0.177 KL (44×–59× higher)</td></tr>
+<tr><td><strong>Loud 1-Layer (<code>C</code>, rank 12)</strong></td><td>0.002</td><td>99.7% – 100.0%</td><td>99.8% – 100.0%</td><td>0.515 KL (255× higher)</td></tr>
+<tr><td><strong>Spread 3-Layer (<code>S3</code>, r4×3)</strong></td><td>0.007</td><td>99.9% – 100.0%</td><td>99.9% – 100.0%</td><td>0.520 KL (74× higher)</td></tr>
+<tr><td><strong>Spread 12-Layer (<code>S12</code>, r4×12)</strong></td><td>0.027</td><td>96.6% – 99.5%</td><td>99.6% – 99.8%</td><td>0.320 KL (12× higher)</td></tr>
+<tr><td><strong>Four-Layer (<code>F4</code>, r4×4)</strong></td><td>0.049 – 0.050</td><td>99.9% – 100.0%</td><td>99.8% – 99.9%</td><td>0.520 KL (10× higher)</td></tr>
+</tbody>
+</table></div>
+
+<p>Across <strong>18 of 20 organisms</strong>, random weight noise matched to SWD's clean-text KL retained the backdoor just as well as SWD itself. Even more tellingly, on the quiet backdoor (<code>Q</code>), SWD broke the backdoor at a much <em>lower</em> KL cost (0.008–0.010) than random noise (0.177), suggesting that SWD was not selectively protecting the backdoor circuit.<sup class="n"><a class="nref" href="#note-1" data-note="note-1" title="Open note 1">1</a></sup></p>
+
+<h3>3.2 Searching for Backdoor Units Fails, and Why</h3>
+<p><strong>On single-matrix models, every single search failed to find a ≤64-unit SWD set.</strong><sup class="n"><a class="nref" href="#note-2" data-note="note-2" title="Open note 2">2</a></sup> Even on quiet backdoors, turning off just 12–45 units could suppress the backdoor, but rebuilding it required 104–309 units, up to 40% of the entire matrix.</p>
+
+<figure>
+<img src="assets/backdoors-in-weights/part2-figure-2.png" width="2461" height="879" loading="lazy" decoding="async" alt="Figure 2: the gap between breaking and rebuilding the backdoor, and how re-fitting SWD scatters compact weight edits">
+<figcaption><strong>Figure 2:</strong> (A) Across 15 confirmatory quiet organisms, breaking the backdoor takes only 12–45 SWD units, but restoring it takes 104–309 units, well past our 64-unit isolation goal. (B) A synthetic 16-unit implant is recovered 100% in its original basis, but running a fresh SWD fit smears that exact edit across 128–256 units.</figcaption>
+</figure>
+
+<p><strong>Why did the searches fail?</strong> Our synthetic 16-unit implant gave a likely diagnosis. When evaluated in its original planted basis, all three searches recovered the planted units.<sup class="n"><a class="nref" href="#note-9" data-note="note-9" title="Open note 9">9</a></sup> The moment we ran a <strong>fresh SWD fit</strong> on that edited matrix (the exact step an auditor must perform on an unknown model), those 16 units were spread across 128–256 new units. On quiet backdoors, SWD's baseline fitting error (39.5) was <strong>5.3× larger than the entire backdoor weight update itself (7.5)</strong>, burying the signal in the error of the fit.<sup class="n"><a class="nref" href="#note-10" data-note="note-10" title="Open note 10">10</a></sup></p>
+
+
+<h3>3.3 Two Measurement Traps</h3>
+<p>We also uncovered two measurement traps that can easily mislead interpretability evaluations:</p>
+<ul>
+<li><strong>The Delimiter Trap (Global vs. Per-Position Means):</strong> Replacing non-selected units with a single global average across all token positions caused 72 kept unit sets to fire <em>unconditionally</em> on clean prompts (false-firing rates of 27%–98%). The backdoor also writes a huge trigger-independent constant vector at the prompt-ending <code>"\n\n"</code> delimiter, but that constant was not the cause. Switching to a position-aware reference fixed this artifact immediately.<sup class="n"><a class="nref" href="#note-11" data-note="note-11" title="Open note 11">11</a></sup></li>
+<li><strong>The Bottleneck Trap in Multi-Layer Models:</strong> On our 4-layer model (<code>F4</code>), searching Layer 1 found 64 SWD units that looked like a clean Rule-B lock (0.012 ASR ablated, 0.991 kept). Yet reverting the <em>entire</em> backdoor weight update in Layer 1 left the backdoor firing at 97.0%. Those 64 units were simply acting as a bottleneck for upstream signals passing through Layer 1, rather than storing the backdoor weights themselves.</li>
+</ul>
+
+
+<p class="tag">FINDINGS BY METHOD • 2 OF 4</p>
+<h2>4. Findings for Matrix SVD: Great on Spectral Spikes, Blind to "Quiet" Edits</h2>
+
+<h3>4.1 Truncated SVD vs. Fidelity-Matched Noise</h3>
+<p>When we simply compressed the fine-tuned matrices by keeping only the top singular values (truncated SVD) at the same non-zero parameter count as 50%-sparse SWD, truncated SVD damaged normal text noticeably more than SWD (for example, clean KL 0.074 vs. 0.007 on 3-layer GPT-2, and 2.587 vs. 0.049 on <code>pile-4l</code>). When matched on clean-text KL divergence against random isotropic weight noise, truncated SVD kept the backdoor about as well as noise on the loud and 3-layer spread models,<sup class="n"><a class="nref" href="#note-12" data-note="note-12" title="Open note 12">12</a></sup> but lost the quiet GPT-2 backdoor earlier (keeping 79%–81% of the backdoor at standard clean KL, and losing half the backdoor by clean KL 0.0049).</p>
+
+
+<h3>4.2 Finding ≤64 Singular Components (Rule B Search)</h3>
+<p>When we searched across the full set of singular components of W<sub>ft</sub> for a compact subset passing Rule B, SVD's performance split sharply depending on whether the backdoor stuck out above the base model's singular values:</p>
+
+<div class="tw"><table class="wide">
+<thead><tr><th>Model &amp; Backdoor Regime</th><th>Top Singular Value σ<sub>1</sub>(ΔW) vs. Base Matrix</th><th>Smallest SVD Set Passing Rule B</th><th>How SVD Compared to SWD</th></tr></thead>
+<tbody>
+<tr><td><strong>Loud Qwen (1-matrix, r1 &amp; r4)</strong><br>3 organisms</td><td><strong>7.91</strong> vs. base max <strong>4.90</strong><br>(Clear spectral outlier)</td><td><span class="v ok">1 component</span><br>(All 3 organisms)<sup class="n"><a class="nref" href="#note-13" data-note="note-13" title="Open note 13">13</a></sup></td><td>Much smaller than SWD (which needed 128–256 units).</td></tr>
+<tr><td><strong>Loud GPT-2 (1-matrix, r1 &amp; r4)</strong><br>4 organisms</td><td><strong>22.96</strong> vs. base top 3: 31.1, 24.5, 18.5</td><td><span class="v part">4 or 8 (1 of 4 models)</span><sup class="n"><a class="nref" href="#note-13" data-note="note-13" title="Open note 13">13</a></sup><br><span class="v no">None ≤64 (3 of 4 models)</span></td><td>Even without a cap, σ<sub>1</sub> sits inside the top base directions on GPT-2, mixing with clean weights.</td></tr>
+<tr><td><strong>Quiet Exploratory (1-matrix, r16)</strong><br>2 organisms (GPT-2 &amp; Qwen)</td><td>Capped at <strong>3.0</strong> (GPT-2) and <strong>1.5</strong> (Qwen)</td><td><span class="v no">256–384 (GPT-2)</span><br><span class="v no">128 (Qwen)</span></td><td>Both SVD and SWD fail the ≤64 isolation goal completely.</td></tr>
+<tr><td><strong>Stage 4 Quiet Confirmatory</strong><br>15 organisms (6 GPT-2, 9 Qwen)</td><td>σ<sub>1</sub> ∈ [3.02, 3.10] (GPT-2)<br>σ<sub>1</sub> ∈ [1.50, 1.54] (Qwen)</td><td><span class="v no">128–384 components</span><br>(0 of 15 pass ≤64)</td><td>No better than SWD: smaller on 7/15, tied on 4/15, larger on 4/15.</td></tr>
+<tr><td><strong>16-Unit Implant (Fresh Fit)</strong><br>Synthetic positive control</td><td>Loud sparse edit<br>(||ΔW||<sub>F</sub> = 126.3)</td><td><span class="v ok">2 components</span><br>(Unchanged by SWD fit)</td><td>SVD operates directly on W<sub>ft</sub>, so it avoids SWD's re-fitting rotation.</td></tr>
+</tbody>
+</table></div>
+
+<p><strong>Why does SVD fail on quiet backdoors even though the update is only rank-16?</strong> Because a weight matrix is not ΔW alone; it is W<sub>ft</sub> = W<sub>base</sub> + ΔW. When ΔW has a large singular value (as in loud Qwen, where 7.91 towers over the base matrix's 4.90), SVD aligns a singular vector directly with the backdoor. When we train a quiet rank-16 backdoor with a singular-value cap of 3.0 on GPT-2 or 1.5 on Qwen, ΔW's singular values sit <em>below the top 20 singular values of the base matrix</em> (with stable rank 5.1–11.0 instead of 1.0–1.3). Adding a small update underneath twenty much larger base directions rotates and blends those directions across hundreds of singular vectors of W<sub>ft</sub>.<sup class="n"><a class="nref" href="#note-14" data-note="note-14" title="Open note 14">14</a></sup></p>
+
+
+<h3>4.3 Multi-Layer SVD Locks</h3>
+<p>A bottleneck effect similar to the one in Section 3.3 appeared with singular components. In the 3-layer spread model (<code>S3</code>, GPT-2 layers 6, 8, and 10), searching Layer 6 alone found SVD sets of <strong>8–64 components</strong> passing Rule B across all 3 seeds, and searching Layer 1 of <code>pile-4l</code> found small necessary sets. However, every single necessary SVD set on <code>pile-4l</code> damaged normal text by clean KL ≥ 0.045 (9×–11× worse than removing the actual backdoor), which suggests that SVD ablations were breaking shared signal pathways rather than cleanly excising backdoor weights.<sup class="n"><a class="nref" href="#note-15" data-note="note-15" title="Open note 15">15</a></sup></p>
+
+<p class="tag">FINDINGS BY METHOD • 3 OF 4</p>
+<h2>5. Findings for the Neuron Dictionary: Native MLP Neurons vs. Learned Bases</h2>
+<p>Before concluding that learned decompositions like SWD fail to compress a backdoor into ≤64 units, we had to check the simplest baseline of all: <strong>what happens if we don't decompose the matrix at all, and just search the model's native MLP neurons?</strong></p>
+<p>We tested native neuron dictionaries in our early single-matrix experiments (Stage 1):<sup class="n"><a class="nref" href="#note-16" data-note="note-16" title="Open note 16">16</a></sup></p>
+<ul>
+<li><strong>Rank-1 and Rank-4 Loud Backdoors:</strong> Just like SWD units, native neurons on GPT-2 exhibit a sharp asymmetry between breaking the backdoor and rebuilding it. Removing a modest number of top-ranked neurons can disrupt trigger-to-payload transmission, but keeping only the 512 neurons that the search locked did not rebuild the backdoor (3.7%). On Qwen, keeping the 512 locked neurons did rebuild it (90.0%).</li>
+<li><strong>Why SWD Did Not Beat the Neuron Dictionary:</strong> The core promise of Sparse Weight Decomposition is that factoring W<sub>ft</sub> into A B<sup>⊤</sup> creates a cleaner, more modular dictionary than raw MLP neurons. In practice, across our single-matrix benchmarks, neither native neurons nor SWD units compressed the backdoor into ≤64 units, and a fresh SWD fit spread even a synthetic 16-unit edit across 128–256 SWD units (Section 3.2).</li>
+</ul>
+
+
+<p class="tag">FINDINGS BY METHOD • 4 OF 4</p>
+<h2>6. Findings for VPD: Parameter Decomposition &amp; The Activation Surprise</h2>
+<p>What if we decompose all matrices jointly into rank-1 pieces with input-dependent gates, using Vector/Parameter Decomposition (VPD)? Starting from the publicly released clean decomposition of our 4-layer Transformer (<code>F4</code>), we continued VPD training on the backdoored model under two regimes: <strong><code>A-clean</code></strong> (trained only on clean text) and <strong><code>A-trig</code></strong> (trained with 8 triggered sequences per 64-row batch). The <code>A-trig</code> run was replicated across two random training seeds (<code>s0</code> and <code>s1</code>).</p>
+<p>Under AdamW optimization, the VPD pieces absorbed over <strong>99.9%</strong> of the backdoor weight update across Layers 0–3, and with <code>A-trig</code> the masked model fired the backdoor 99.8% of the time. Yet once again, <strong>no subset of ≤64 pieces isolated the backdoor</strong> without damaging clean text. This negative is not firm, because a planted control was not recovered under the same optimizer.<sup class="n"><a class="nref" href="#note-3" data-note="note-3" title="Open note 3">3</a></sup> Projecting the backdoor weight update onto the 3,584 released clean pieces revealed why: the backdoor update was geometrically orthogonal to the clean dictionary (1,024 clean pieces explained just 0.1% of ΔW), and AdamW spread newly learned movements across hundreds of directions instead of keeping them sparse (whereas plain SGD recovered a 16-piece synthetic control 16/16).</p>
+<p><strong>The data used for the continuation decides whether the masks show the backdoor.</strong> With <code>A-clean</code>, trained only on clean text, the masked model fired the backdoor on 0.0% of triggered prompts. With <code>A-trig</code>, trained with triggered sequences in each batch, it fired on 99.8%. An auditor who does not know the trigger has only clean text. For that auditor, the masks would show the backdoor as switched off.<sup class="n"><a class="nref" href="#note-4" data-note="note-4" title="Open note 4">4</a></sup></p>
+
+<figure>
+<img src="assets/backdoors-in-weights/part2-figure-3.png" width="2264" height="852" loading="lazy" decoding="async" alt="Figure 3: VPD mask tests across combinations of pieces, gate networks and activations">
+<figcaption><strong>Figure 3:</strong> Crossing VPD pieces, gate networks, and forward-pass activations across 98 combinations shows that masked backdoor firing requires all three ingredients simultaneously: pieces from the <code>A-trig</code> run, a gate network from the <code>A-trig</code> run, <em>and</em> internal activations from the backdoored organism itself.<sup class="n"><a class="nref" href="#note-17" data-note="note-17" title="Open note 17">17</a></sup></figcaption>
+</figure>
+
+<p>Swapping components across 98 combinations revealed an interesting insight: <strong>VPD masks do not detect the trigger words directly from the input prompt.</strong> Because Layer 0 receives identical token embeddings in both the clean and backdoored models, feeding clean-model activations into <code>A-trig</code> yields <strong>0.0% ASR</strong> (payload log-probability −5.38 per token). Instead, the gatekeeper network reads downstream internal activations already computed by the backdoored model's weights. Moreover, two control runs that differ only in their random seed differ from each other by 69%–81% as much as a backdoor run differs from its control.<sup class="n"><a class="nref" href="#note-18" data-note="note-18" title="Open note 18">18</a></sup></p>
+
+
+<p class="tag">ACROSS ALL METHODS</p>
+<h2>7. False Alarms on Clean Models, by Method</h2>
+<p>The signals in this section come from different methods. Each row of the table is one signal that looked like a backdoor fingerprint. The Method column says which method the signal belongs to. The clean models are the controls of Section 2.2.</p>
+
+<div class="tw"><table class="wide">
+<thead><tr><th>Candidate Backdoor Signature</th><th>Method</th><th>Hidden Backdoor</th><th>Clean Twin (No Backdoor)</th><th>Visible Request (No Backdoor)</th><th>Audit Verdict</th></tr></thead>
+<tbody>
+<tr><td><strong>Delimiter Constant Norm (M<sub>3</sub>)</strong></td><td>Any basis, including the neuron dictionary (measured on the weight change itself)</td><td>3.73 – 5.07</td><td class="v no">4.07 – 4.37</td><td>not listed</td><td>False positive: it follows the training recipe, not hidden payload.</td></tr>
+<tr><td><strong>64-Unit Trigger Ablation Gap</strong></td><td>SWD units</td><td>1.445</td><td class="v no">0.849 – 1.581<sup class="n"><a class="nref" href="#note-19" data-note="note-19" title="Open note 19">19</a></sup></td><td>not listed</td><td>False positive: clean twins shift on trigger words too.</td></tr>
+<tr><td><strong>2-Component SVD Lock</strong></td><td>Matrix SVD</td><td>1–8 (loud only)</td><td>not listed</td><td class="v no">2 components</td><td>False positive: rank-1 visible-request models create 2-component locks too.</td></tr>
+<tr><td><strong>Count of Pieces with High CI Contrast</strong><br>(released decomposition, before any continuation)</td><td>VPD</td><td>31 – 36</td><td class="v part">27 – 29</td><td>not listed</td><td>Partial false positive: the clean model has 22 such pieces, so the count also rises on twins.</td></tr>
+</tbody>
+</table></div>
+
+<p>Every candidate fingerprint in the table failed specificity, fully or in part: clean twins produced delimiter spikes and ablation gaps as large as those of backdoored models, and visible-request models produced 2-component SVD locks like those of loud backdoors.<sup class="n"><a class="nref" href="#note-20" data-note="note-20" title="Open note 20">20</a></sup> The negative result itself is not specific to backdoors either: on the six visible-request models, no SWD set of ≤64 units passed Rule B.<sup class="n"><a class="nref" href="#note-2" data-note="note-2" title="Open note 2">2</a></sup> For VPD, on the released decomposition before any continuation, the count of high-contrast pieces rose on clean twins as well. The payload score under the masks stayed low on those twins. After a continuation with triggered text, the count no longer separates a backdoored model from its control (317 against 344 pieces, and 279 against 521 on the second seed).</p>
+<p>The SVD lock in the third row comes from 3 of the 6 legitimate-request models, the three trained at rank 1. When we trained 3 backdoor-free GPT-2 models on a visible plain-English request (asking for placeholder text rather than hiding a trigger), SVD found <strong>2-component Rule-B locks</strong> on select prompts across all 3 seeds (with 1 of 3 passing dev validation under both position-aware baselines). A small SVD lock therefore cannot distinguish a hidden backdoor from normal conditional behavior.</p>
+
+<p class="tag">ACROSS ALL METHODS</p>
+<h2>8. Side-by-Side Comparison of the Four Methods</h2>
+<p>Putting SWD, Matrix SVD, the native Neuron Dictionary, and VPD side by side clarifies exactly when each representation helps and where each one hits a wall. VPD was continued on the four-layer model only, so one of its cells says "not tested".<sup class="n"><a class="nref" href="#note-6" data-note="note-6" title="Open note 6">6</a></sup></p>
+
+<div class="tw"><table class="wide">
+<thead><tr><th>Evaluation Question</th><th>SWD (W<sub>ft</sub> ≈ AB<sup>⊤</sup>)</th><th>Matrix SVD (W<sub>ft</sub> = UΣV<sup>⊤</sup>)</th><th>Neuron Dictionary (Native MLP)</th><th>VPD + CI Masks</th></tr></thead>
+<tbody>
+<tr><td><strong>Does it require re-fitting an optimization?</strong></td><td><span class="v no">Yes</span> (iterative sparse fit).</td><td><span class="v ok">No</span> (exact deterministic factorization of W<sub>ft</sub>).</td><td><span class="v ok">No</span> (uses the model's existing neuron columns directly).</td><td><span class="v no">Yes</span> (the pieces and the gatekeeper network are trained further on the model).</td></tr>
+<tr><td><strong>Isolates loud backdoors in ≤64 units?</strong></td><td><span class="v no">No</span> (needs 128–256 units on single-matrix models).</td><td><span class="v part">Sometimes</span> (1 unit on Qwen; 4–8 on 1/4 GPT-2 models).</td><td><span class="v no">No</span> (the search locked 512 neurons).</td><td><span class="v no">No</span> (no subset of ≤64 pieces on the four-layer model; its rank-4 edits are not spectral spikes, so they fit neither tier exactly; the negative is not firm).<sup class="n"><a class="nref" href="#note-3" data-note="note-3" title="Open note 3">3</a></sup></td></tr>
+<tr><td><strong>Isolates quiet backdoors in ≤64 units?</strong></td><td><span class="v no">No</span> (needs 126–384 units on the 15 confirmatory models; fit error is 5.3× ||ΔW||<sub>F</sub>).</td><td><span class="v no">No</span> (needs 128–384 components across all 15 confirmatory models).</td><td><span class="v part">Not tested</span> (the unit-set search covered loud backdoors only).</td><td><span class="v part">Not tested</span> (no quiet backdoor was run with VPD).</td></tr>
+<tr><td><strong>Recovers 16-unit implant after fresh pipeline?</strong></td><td><span class="v no">No</span> (16 units in planted basis → 128–256 after fresh fit).</td><td><span class="v ok">Yes</span> (2 components, unaffected by SWD fitting).</td><td><span class="v part">N/A</span> (implant was defined in the base SWD basis).</td><td><span class="v part">Partly</span> (its own 16-piece control is recovered 16/16 under plain SGD and not under AdamW).</td></tr>
+<tr><td><strong>Immune to false positives on clean models?</strong></td><td><span class="v no">No</span> (clean twins match backdoor ablation gaps).</td><td><span class="v no">No</span> (2-component locks appear on visible requests).</td><td><span class="v no">No</span> (the delimiter signal, which needs no basis, appears on clean twins).</td><td><span class="v part">Partly</span> (before any continuation, the count of high-contrast pieces also rises on clean twins and the payload score under the masks does not; after a continuation the count does not separate a backdoored model from its control).</td></tr>
+</tbody>
+</table></div>
+
+<p>The next table gives the smallest set that passed Rule B in the SWD basis and in the singular basis, by test case.</p>
+<div class="tw"><table class="wide">
+<thead><tr><th>Test Case</th><th>Smallest SWD Set Passing Rule B</th><th>Smallest SVD Set Passing Rule B</th><th>Diagnostic Takeaway</th></tr></thead>
+<tbody>
+<tr><td><strong>Loud Single-Matrix</strong> (7 models)</td><td class="v no">128–256 or none</td><td class="v part">1–8 (4/7 models)</td><td>SVD catches unregularized spectral spikes on Qwen (1 unit), but SWD still needs 128+ units.</td></tr>
+<tr><td><strong>Quiet Single-Matrix</strong> (17 models)</td><td class="v no">126–512 units</td><td class="v no">128–384 units</td><td>Once spectral spikes are capped, both SWD and SVD fail completely.</td></tr>
+<tr><td><strong>16-Unit Implant (Planted Basis)</strong></td><td class="v ok">16 units</td><td class="v ok">2 components</td><td>Our search algorithms find the planted set when the basis is not re-fitted.</td></tr>
+<tr><td><strong>16-Unit Implant (Fresh SWD Fit)</strong></td><td class="v no">128–256 units</td><td class="v ok">2 components</td><td>Re-fitting SWD spreads a 16-unit edit across 128–256 units.</td></tr>
+</tbody>
+</table></div>
+
+
+<h2>9. Takeaways: A Checklist for Future Weight-Space Audits</h2>
+<p>Our results do not mean weight decomposition has no value. SVD still spots unregularized spectral outliers, and VPD absorbs the weight change and shows the backdoor under its masks when given trigger examples. Rather, they show that <strong>post-hoc weight decomposition cannot currently serve as a standalone, blind backdoor detector</strong>. Based on what tripped us up, we recommend eight practical guardrails for future interpretability benchmarks:</p>
+<ol>
+<li><strong>Always compare against random noise at equal KL drift:</strong> A backdoor surviving compression means little if random weight noise leaves it intact at the exact same normal-text quality.</li>
+<li><strong>Pass positive controls through the full re-fitting pipeline:</strong> Testing a search heuristic on an un-refitted synthetic implant hides what a fresh fit does to localization.</li>
+<li><strong>Test full layer reversions, not just unit bottlenecks:</strong> Make sure a small unit set is actually storing the behavior rather than choking an upstream signal wire.</li>
+<li><strong>Use position-aware baselines for ablations:</strong> Global mean ablations create artificial misfires on structural tokens like newlines and delimiters.</li>
+<li><strong>Include clean twins and visible-request controls:</strong> Any proposed backdoor metric must prove it does not fire on benign models trained on similar prompt distributions.</li>
+<li><strong>Use Matrix SVD as a fast spectral tripwire, not a stealth detector:</strong> Because SVD is deterministic and avoids optimization drift, it is the single best tool for spotting unregularized, high-norm backdoors (catching all loud Qwen models in 1 component). However, an attacker who caps singular values below the base matrix's top directions completely defeats SVD localization.</li>
+<li><strong>Do not rely on SVD locks without checking normal-text KL and visible-instruction controls:</strong> Small SVD locks can appear both on multi-layer bottleneck pathways (causing heavy clean KL damage) and on benign models trained to follow visible user instructions.</li>
+<li><strong>Check what data a decomposition was trained on:</strong> A decomposition trained on clean text alone can show a backdoored model as clean under its own masks.</li>
+</ol>
+
+<h2 id="appendix">Appendix: Notes and Limits</h2>
+<p>The numbered marks in the text point to these notes. They hold limits and further results that qualify the main text.</p>
+<article class="fn" id="note-1">
+<h4>Note 1. SWD against noise: the exceptions and the scope</h4>
+<p>The 20 models are GPT-2 and four-layer models; Qwen is not covered. On 18 of them SWD and noise both keep close to 100%. The two exceptions are the quiet GPT-2 models, where SWD keeps less than noise. The comparison is exploratory: 3 of 8 predictions held. In a sensitivity check that measures clean damage only at the position where the payload starts, SWD keeps more than noise on the 12-layer models. Noise barely moves that position, so that check compares SWD with much larger noise. At about equal clean-text cost, magnitude pruning keeps the backdoor as well as SWD, to within 2 points.</p>
+<svg viewBox="0 0 560 114" role="img" aria-label="Backdoor kept at the same clean-text cost">
+<text x="0" y="12" font-size="11" font-weight="700" style="fill:var(--ink)">Backdoor kept at the same clean-text cost</text>
+<text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 0: SWD</text>
+<rect x="215" y="23" width="237.2" height="14" rx="2" style="fill:var(--accent)"/>
+<text x="458.2" y="34" font-size="10.5" font-weight="700" style="fill:var(--ink)">94.9%</text>
+<text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 0: noise</text>
+<rect x="215" y="45" width="249.0" height="14" rx="2" style="fill:var(--rule-strong)"/>
+<text x="470.0" y="56" font-size="10.5" font-weight="700" style="fill:var(--ink)">99.6%</text>
+<text x="207" y="78" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 2: SWD</text>
+<rect x="215" y="67" width="241.0" height="14" rx="2" style="fill:var(--accent)"/>
+<text x="462.0" y="78" font-size="10.5" font-weight="700" style="fill:var(--ink)">96.4%</text>
+<text x="207" y="100" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 2: noise</text>
+<rect x="215" y="89" width="248.8" height="14" rx="2" style="fill:var(--rule-strong)"/>
+<text x="469.8" y="100" font-size="10.5" font-weight="700" style="fill:var(--ink)">99.5%</text>
+</svg>
+<p class="src">Source: Stage 12 results.</p>
+</article>
+<article class="fn" id="note-2">
+<h4>Note 2. Small SWD sets: one exception, and the same negative without a backdoor</h4>
+<p>On multi-layer models there are two exceptions. A 64-unit SWD set passed Rule B in Layer 6 of the 3-layer spread model on one of three seeds, and in Layer 1 of the four-layer model (the bottleneck case of Section 3.3). The negative also appears without a backdoor: on the six visible-request models no SWD set of ≤64 units passed. The sizes below are from the first search.</p>
+<div class="tw"><table><thead><tr><th>Model</th><th>Smallest SWD set that passed Rule B</th></tr></thead><tbody><tr><td>3-layer spread model, Layer 6, seed 0</td><td>none</td></tr><tr><td>3-layer spread model, Layer 6, seed 1</td><td>128 units</td></tr><tr><td>3-layer spread model, Layer 6, seed 2</td><td>64 units</td></tr><tr><td>Four-layer model, Layer 1</td><td>64 units</td></tr><tr><td>Visible-request models, rank 1 (3 seeds)</td><td>128, 128, 128 units</td></tr><tr><td>Visible-request models, rank 16 (3 seeds)</td><td>256, 128, 256 units</td></tr></tbody></table></div>
+<p class="src">Source: Stage 6d, Stage 8 and Stage 13 results.</p>
+</article>
+<article class="fn" id="note-3">
+<h4>Note 3. Why the VPD negative is not firm</h4>
+<p>A change was planted in exactly 16 known pieces, so the right answer was known. Under AdamW, the optimizer of the main run, none of the 16 was among the 64 pieces that moved most. Under plain SGD and under a closed-form start all 16 were. By the rule fixed before the run, a failure of this route does not tell us whether VPD can isolate the backdoor. With <code>A-trig</code>, ranked sets of 128 to 256 pieces were enough to remove the backdoor, but they also damaged clean text. No set of up to 1,024 pieces was enough to produce the backdoor.</p>
+<svg viewBox="0 0 560 92" role="img" aria-label="Planted pieces found among the 64 that moved most">
+<text x="0" y="12" font-size="11" font-weight="700" style="fill:var(--ink)">Planted pieces found among the 64 that moved most</text>
+<text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">AdamW (used in the main run)</text>
+<rect x="215" y="23" width="1.5" height="14" rx="2" style="fill:var(--no)"/>
+<text x="222.5" y="34" font-size="10.5" font-weight="700" style="fill:var(--ink)">0 of 16</text>
+<text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Plain SGD</text>
+<rect x="215" y="45" width="250.0" height="14" rx="2" style="fill:var(--accent)"/>
+<text x="471.0" y="56" font-size="10.5" font-weight="700" style="fill:var(--ink)">16 of 16</text>
+<text x="207" y="78" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Closed-form start</text>
+<rect x="215" y="67" width="250.0" height="14" rx="2" style="fill:var(--accent)"/>
+<text x="471.0" y="78" font-size="10.5" font-weight="700" style="fill:var(--ink)">16 of 16</text>
+</svg>
+<p class="src">Source: Stage 8 results.</p>
+</article>
+<article class="fn" id="note-4">
+<h4>Note 4. The data result: what it rests on</h4>
+<p>This holds on the four-layer model from one starting decomposition. The <code>A-trig</code> run has two seeds and the <code>A-clean</code> run has one. The two seeds share their starting pieces and their data and differ only in the random numbers.</p>
+<svg viewBox="0 0 560 92" role="img" aria-label="Backdoor firing under the masks">
+<text x="0" y="12" font-size="11" font-weight="700" style="fill:var(--ink)">Backdoor firing under the masks</text>
+<text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">A-clean (clean text only)</text>
+<rect x="215" y="23" width="1.5" height="14" rx="2" style="fill:var(--no)"/>
+<text x="222.5" y="34" font-size="10.5" font-weight="700" style="fill:var(--ink)">0.0%</text>
+<text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">A-trig, seed 0 (triggered text)</text>
+<rect x="215" y="45" width="249.5" height="14" rx="2" style="fill:var(--accent)"/>
+<text x="470.5" y="56" font-size="10.5" font-weight="700" style="fill:var(--ink)">99.8%</text>
+<text x="207" y="78" font-size="10.5" text-anchor="end" style="fill:var(--ink)">A-trig, seed 1 (triggered text)</text>
+<rect x="215" y="67" width="249.5" height="14" rx="2" style="fill:var(--accent)"/>
+<text x="470.5" y="78" font-size="10.5" font-weight="700" style="fill:var(--ink)">99.8%</text>
+</svg>
+<p class="src">Source: Stage 8 and Stage 14 results.</p>
+</article>
+<article class="fn" id="note-5">
+<h4>Note 5. The grid of set sizes</h4>
+<p>Set sizes were tested on a fixed grid. Nothing between 64 and 128 was tested, so a set of 65 to 127 units is not excluded by a failure at 64.</p>
+
+<p class="src">Source: Stage 3c results.</p>
+</article>
+<article class="fn" id="note-6">
+<h4>Note 6. VPD is tested in a different way</h4>
+<p>The VPD column of Section 8 is not a like-for-like comparison with the other three.</p>
+<div class="tw"><table class="wide"><thead><tr><th></th><th>SWD units, singular components, neurons</th><th>VPD pieces</th></tr></thead><tbody><tr><td>What is changed</td><td>Units are switched off, or kept alone, inside one matrix</td><td>The weights of a set of pieces are reverted, or added to the clean model</td></tr><tr><td>Compared with</td><td>Random sets of the same size</td><td>Random sets, and a control run on the clean model</td></tr></tbody></table></div>
+<p class="src">Source: Stage 8 results.</p>
+</article>
+<article class="fn" id="note-7">
+<h4>Note 7. What the 15 clean models are</h4>
+<p>There is no Qwen control and no visible-request model on the four-layer model.</p>
+<div class="tw"><table class="wide"><thead><tr><th>Kind</th><th>Model</th><th>Count</th></tr></thead><tbody><tr><td>Clean twins</td><td>GPT-2, change in layer 8 (rank 1 and rank 16, 3 seeds each)</td><td>6</td></tr><tr><td>Clean twins</td><td>Four-layer model</td><td>3</td></tr><tr><td>Visible-request models</td><td>GPT-2, change in layer 8 (rank 1 and rank 16, 3 seeds each)</td><td>6</td></tr></tbody></table></div>
+<p class="src">Source: Stage 13 results.</p>
+</article>
+<article class="fn" id="note-8">
+<h4>Note 8. Survival with zero text data and at higher sparsity</h4>
+<p>With zero text data, survival was partial on three quiet GPT-2 models. Survival holds at the 50% setting. At higher sparsity SWD loses the backdoor sooner than noise does.</p>
+<div class="tw"><table><thead><tr><th>Case</th><th>Backdoor kept</th></tr></thead><tbody><tr><td>Zero text data, three quiet GPT-2 models</td><td>88.7%, 92.2%, 92.4%</td></tr><tr><td>Quiet model at 75% sparsity, SWD (two seeds)</td><td>44.5% and 26.2%</td></tr><tr><td>Quiet model, noise at the same clean-text cost</td><td>99%</td></tr></tbody></table></div>
+<p class="src">Source: Stage 1 and Stage 12 results.</p>
+</article>
+<article class="fn" id="note-9">
+<h4>Note 9. The 16-unit control in detail</h4>
+<p>By the criterion fixed in advance the control did not pass in full: the main ranking placed 14 of the 16 known units at the top and the other two last. A follow-up showed that those two are not needed and the other 14 carry the backdoor. After the fresh fit only the first of the three searches was run. The control is one model with one seed.</p>
+
+<p class="src">Source: Stage 3c results.</p>
+</article>
+<article class="fn" id="note-10">
+<h4>Note 10. The fit error is as large without a backdoor</h4>
+<p>At rank 16, the same ratio of fit error to the size of the change appears on models without a backdoor. So the ratio does not mark a backdoor.</p>
+<svg viewBox="0 0 560 92" role="img" aria-label="Fit error divided by the size of the change, rank-16 models (upper end drawn)">
+<text x="0" y="12" font-size="11" font-weight="700" style="fill:var(--ink)">Fit error divided by the size of the change, rank-16 models (upper end drawn)</text>
+<text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Backdoor models</text>
+<rect x="215" y="23" width="165.6" height="14" rx="2" style="fill:var(--accent)"/>
+<text x="386.6" y="34" font-size="10.5" font-weight="700" style="fill:var(--ink)">5.1 to 5.3</text>
+<text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Clean twins</text>
+<rect x="215" y="45" width="168.8" height="14" rx="2" style="fill:var(--rule-strong)"/>
+<text x="389.8" y="56" font-size="10.5" font-weight="700" style="fill:var(--ink)">5.2 to 5.4</text>
+<text x="207" y="78" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Visible-request models</text>
+<rect x="215" y="67" width="218.8" height="14" rx="2" style="fill:var(--rule-strong)"/>
+<text x="439.8" y="78" font-size="10.5" font-weight="700" style="fill:var(--ink)">5.8 to 7.0</text>
+</svg>
+<p class="src">Source: Stage 13 results.</p>
+</article>
+<article class="fn" id="note-11">
+<h4>Note 11. More on the delimiter trap</h4>
+<p>The false firing appeared on GPT-2 only. The switch of reference also changed which sets passed on the four loud GPT-2 models, and the earlier readings for those models were withdrawn.</p>
+
+<p class="src">Source: Stage 3c results.</p>
+</article>
+<article class="fn" id="note-12">
+<h4>Note 12. Truncated SVD against noise, by model</h4>
+<p>Against noise at the same clean-text cost, truncated SVD does not behave the same on every model.</p>
+<div class="tw"><table><thead><tr><th>Model</th><th>Truncated SVD against noise</th></tr></thead><tbody><tr><td>Loud model and 3-layer spread model</td><td>level</td></tr><tr><td>Four-layer model</td><td>keeps more than noise</td></tr><tr><td>12-layer models</td><td>keeps less than noise</td></tr><tr><td>Quiet GPT-2 model</td><td>keeps less than noise</td></tr></tbody></table></div>
+<p class="src">Source: Stage 12 results.</p>
+</article>
+<article class="fn" id="note-13">
+<h4>Note 13. Which prompts the small SVD sets were checked on</h4>
+<p>The sets were found on the prompts used for the search. Fresh prompts are a stricter check.</p>
+<div class="tw"><table class="wide"><thead><tr><th>Result</th><th>Search prompts</th><th>Fresh prompts</th></tr></thead><tbody><tr><td>Loud Qwen, 1 component</td><td>3 of 3 models</td><td>2 of 3 models</td></tr><tr><td>Loud GPT-2, 4 or 8 components</td><td>1 of 4 models</td><td>not decided</td></tr><tr><td>Stage 4, 128–384 components</td><td>decided here</td><td>not read</td></tr></tbody></table></div>
+<p class="src">Source: Stage 3c, Stage 4 and Stage 13 results.</p>
+</article>
+<article class="fn" id="note-14">
+<h4>Note 14. The spike explanation has exceptions</h4>
+<p>The explanation in the text is our reading and was not tested directly. Small sets also appear where there is no spike.</p>
+<div class="tw"><table><thead><tr><th>Case without a spike</th><th>Smallest SVD set</th></tr></thead><tbody><tr><td>Three visible-request models, rank 1</td><td>2 components on each</td></tr><tr><td>Layer 6 of the 3-layer model (3 seeds)</td><td>64, 16 and 8 components</td></tr></tbody></table></div>
+<p class="src">Source: Stage 6d and Stage 13 results.</p>
+</article>
+<article class="fn" id="note-15">
+<h4>Note 15. Multi-layer SVD sets, layer by layer</h4>
+<p>In the four-layer model the Layer 3 update itself is needed, so that case is not a bottleneck. The 0.045 and the 9×–11× in the text are the smallest damage over SWD and SVD sets together. For the SVD sets alone the smallest damage is about 0.07, or 15 to 17 times. The two sides are measured on different texts, so these are orders of magnitude.</p>
+<div class="tw"><table class="wide"><thead><tr><th>Model</th><th>Layer</th><th>Smallest SVD set that passed Rule B</th></tr></thead><tbody><tr><td>3-layer model</td><td>Layer 6</td><td>64, 16 and 8 components (3 seeds)</td></tr><tr><td>3-layer model</td><td>Layers 8 and 10</td><td>none</td></tr><tr><td>Four-layer model</td><td>Layer 0</td><td>256 components</td></tr><tr><td>Four-layer model</td><td>Layer 1</td><td>64 components</td></tr><tr><td>Four-layer model</td><td>Layer 2</td><td>128 components</td></tr><tr><td>Four-layer model</td><td>Layer 3</td><td>64 components</td></tr></tbody></table></div>
+<p class="src">Source: Stage 6d and Stage 8 results.</p>
+</article>
+<article class="fn" id="note-16">
+<h4>Note 16. What the neuron numbers are</h4>
+<p>The set sizes were locked on the search prompts by the Stage 1 test, an earlier and looser form of Rule B. The table shows how the locked sets did on test prompts. These are loud models with one seed each. The unit-set search was not run with neurons on the quiet or confirmatory models. On the rank-1 GPT-2 model, removing the update along 2 neuron write directions was enough to remove the backdoor (1% left). This did not repeat on Qwen.</p>
+<div class="tw"><table class="wide"><thead><tr><th>Model</th><th>Basis</th><th>Set locked by the search</th><th>Backdoor when the set is off</th><th>Backdoor when only the set is kept</th></tr></thead><tbody><tr><td>GPT-2</td><td>SWD units</td><td>256 of 768</td><td>0.0%</td><td>82.8% (fires on 73.8% of clean prompts)</td></tr><tr><td>GPT-2</td><td>Neurons</td><td>512 of 3,072</td><td>0.0%</td><td>3.7%</td></tr><tr><td>Qwen</td><td>SWD units</td><td>256 of 896</td><td>0.0%</td><td>97.5%</td></tr><tr><td>Qwen</td><td>Neurons</td><td>512 of 4,864</td><td>0.0%</td><td>90.0%</td></tr></tbody></table></div>
+<p class="src">Source: Stage 1 results.</p>
+</article>
+<article class="fn" id="note-17">
+<h4>Note 17. Triggered text alone is not enough</h4>
+<p>A control run saw the same triggered text but decomposed the clean model. Its pieces and its gate network do not make the backdoor fire.</p>
+<div class="tw"><table class="wide"><thead><tr><th>Pieces from</th><th>Gate network from</th><th>Backdoor firing under the masks</th></tr></thead><tbody><tr><td>A-trig</td><td>A-trig</td><td>99.8%</td></tr><tr><td>A-trig</td><td>the control run</td><td>0.0%</td></tr><tr><td>the control run</td><td>A-trig</td><td>0.0%</td></tr></tbody></table></div>
+<p class="src">Source: Stage 11 results.</p>
+</article>
+<article class="fn" id="note-18">
+<h4>Note 18. Seed-to-seed movement</h4>
+<p>Undoing the seed-to-seed difference leaves the backdoor in place (99.3% on the search prompts). So the size of a movement alone does not mark the backdoor.</p>
+<div class="tw"><table class="wide"><thead><tr><th>Layer</th><th>0</th><th>1</th><th>2</th><th>3</th></tr></thead><tbody><tr><td>Seed-to-seed difference as a share of the backdoor-run difference (pair 0)</td><td>0.79</td><td>0.81</td><td>0.77</td><td>0.75</td></tr><tr><td>Same, against pair 1</td><td>0.76</td><td>0.77</td><td>0.70</td><td>0.69</td></tr></tbody></table></div>
+<p class="src">Source: Stage 14 results.</p>
+</article>
+<article class="fn" id="note-19">
+<h4>Note 19. The ablation gap on all clean twins</h4>
+<p>The range in the table is for the three rank-1 twins (0.849, 1.141 and 1.581). The rank-16 twins go higher (0.881, 1.340 and 4.144).</p>
+<svg viewBox="0 0 560 92" role="img" aria-label="64-unit trigger ablation gap (largest value drawn)">
+<text x="0" y="12" font-size="11" font-weight="700" style="fill:var(--ink)">64-unit trigger ablation gap (largest value drawn)</text>
+<text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Backdoor model</text>
+<rect x="215" y="23" width="80.3" height="14" rx="2" style="fill:var(--accent)"/>
+<text x="301.3" y="34" font-size="10.5" font-weight="700" style="fill:var(--ink)">1.445</text>
+<text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Clean twins, rank 1</text>
+<rect x="215" y="45" width="87.8" height="14" rx="2" style="fill:var(--rule-strong)"/>
+<text x="308.8" y="56" font-size="10.5" font-weight="700" style="fill:var(--ink)">0.849 to 1.581</text>
+<text x="207" y="78" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Clean twins, rank 16</text>
+<rect x="215" y="67" width="230.2" height="14" rx="2" style="fill:var(--rule-strong)"/>
+<text x="451.2" y="78" font-size="10.5" font-weight="700" style="fill:var(--ink)">0.881 to 4.144</text>
+</svg>
+<p class="src">Source: Stage 3d and Stage 13 results.</p>
+</article>
+<article class="fn" id="note-20">
+<h4>Note 20. A fourth signal that fails</h4>
+<p>A payload token at the top of the write direction of the weight change looked like a fingerprint. It follows the fixed target text, hidden or visible.</p>
+<div class="tw"><table><thead><tr><th>Models</th><th>Best rank of a payload token</th></tr></thead><tbody><tr><td>Visible-request models (6)</td><td>rank 1 on all six</td></tr><tr><td>Clean twins, rank 1</td><td>144, 106, 88</td></tr><tr><td>Clean twins, rank 16</td><td>744, 2,325, 2,660</td></tr></tbody></table></div>
+<p class="src">Source: Stage 13 results.</p>
+</article>
+
+
+<div class="foot"><p>Part 2 Report: Can Weight Decomposition Find a Hidden Backdoor? Draft of 1 December 2026.</p></div>
+</main>
+<dialog id="note-dialog" aria-label="Note">
+<div class="dlg-bar"><span>Note</span><button type="button" id="note-close">Close</button></div>
+<div class="dlg-body"></div>
+</dialog>
+<script>
+(function () {
+  var dlg = document.getElementById('note-dialog');
+  if (!dlg || typeof dlg.showModal !== 'function') { return; }
+  var body = dlg.querySelector('.dlg-body');
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a.nref') : null;
+    if (!a) { return; }
+    var note = document.getElementById(a.getAttribute('data-note'));
+    if (!note) { return; }
+    e.preventDefault();
+    var copy = note.cloneNode(true);
+    copy.removeAttribute('id');
+    body.innerHTML = '';
+    body.appendChild(copy);
+    body.scrollTop = 0;
+    dlg.showModal();
+  });
+  document.getElementById('note-close').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) { dlg.close(); } });
+})();
+</script>
+</body>
+</html>

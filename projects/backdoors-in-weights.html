@@ -72,6 +72,7 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
   background:var(--paper);border:1px solid rgba(46,90,58,.24);
   border-radius:2px 20px 2px 20px;padding:20px 24px 20px;
   box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 2px 6px rgba(27,42,33,.07),0 26px 48px -22px rgba(27,42,33,.42);
+  max-height:calc(100vh - 32px);overflow:auto;
   opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none;
   transition:opacity var(--duration-fast) ease,transform 260ms var(--ease),visibility 0s linear var(--duration-fast);
 }
@@ -145,7 +146,7 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
     <ul class="fallback">
       <li><a href="backdoors-in-weights-part1.html">Part 1: How Fine-Tuned Backdoors Are Stored Across Layers</a></li>
       <li><a href="backdoors-in-weights-part2.html">Part 2: Can Weight Decomposition Find a Hidden Backdoor?</a></li>
-      <li>Part 3: Can existing methods find it blind? Report to come.</li>
+      <li>Part 3 (in progress): Can existing methods find it blind?</li>
     </ul>
   </noscript>
 </main>
@@ -166,6 +167,7 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
      Content. One entry per large leaf, from the ground up.
      To publish a report, put its address in `href`; the leaf then links to it.
      A page on this site opens in the same tab, an outside address in a new one.
+     `status` is optional and is shown beside the part name.
      ------------------------------------------------------------------ */
   var PARTS = [
     {
@@ -182,8 +184,9 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
     },
     {
       part: 'Part 3',
+      status: 'In progress',
       title: 'Can existing methods find it blind?',
-      body: 'Report to come.',
+      body: 'Parts 1 and 2 always knew the trigger. Part 3 asks: given a fine-tuned model and its base model, can an existing method tell that a backdoor was planted, or name its trigger? Two lines of experiments are done so far. In the first, mainly on Qwen2.5-0.5B, we tried statistics of the weight change, a sweep over 100,000 trigger strings and a port of a published monitor. In the second, we tested a published statistic that names trigger tokens. On the paper\'s own models, its code gave the paper\'s counts for ordinary backdoors. On Qwen3-8B with full fine-tuning, it named the trigger in 0 of 4 models in our port. The results so far are mostly negative, on few models and designs.',
       href: null
     }
   ];
@@ -263,6 +266,7 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function isOutside(href) { return /^https?:/.test(href); }   // pages on this site open in the same tab
+  function partLabel(part) { return part.status ? part.part + ' \u00b7 ' + part.status : part.part; }
   function f1(v) { return v.toFixed(1); }
 
   var svg = document.getElementById('plant');
@@ -353,14 +357,12 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
       ? el('a', { href: part.href, 'class': 'leaf' }, leavesGroup)
       : el('g', { tabindex: 0, role: 'img', 'class': 'leaf' }, leavesGroup);
     if (part.href && isOutside(part.href)) { wrap.setAttribute('target', '_blank'); wrap.setAttribute('rel', 'noopener'); }
-    wrap.setAttribute('aria-label', part.part + ': ' + part.title + (part.href ? '' : '. ' + part.body));
-    if (part.href) {
-      var note = document.createElement('p');
-      note.id = 'desc-' + i;
-      note.textContent = part.body;
-      descriptions.appendChild(note);
-      wrap.setAttribute('aria-describedby', note.id);
-    }
+    wrap.setAttribute('aria-label', partLabel(part) + ': ' + part.title);
+    var note = document.createElement('p');
+    note.id = 'desc-' + i;
+    note.textContent = part.body;
+    descriptions.appendChild(note);
+    wrap.setAttribute('aria-describedby', note.id);
     var body = el('g', {}, wrap);
     var stalk = el('path', { fill: 'none', stroke: '#62863f', 'stroke-width': 3.6, 'stroke-linecap': 'round', 'pointer-events': 'none' }, body);
     var far = el('path', { fill: spec.far, 'pointer-events': 'none' }, body);
@@ -631,8 +633,27 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
     }
     card.style.width = width + 'px';
     var height = card.offsetHeight;
-    card.style.left = clamp(x, EDGE, vw - width - EDGE) + 'px';
-    card.style.top = clamp(box.top + box.height / 2 - height / 2, EDGE, Math.max(EDGE, vh - height - EDGE)) + 'px';
+    var left = clamp(x, EDGE, vw - width - EDGE);
+    // A card that stands under the page heading starts below it, as long as it still fits on the screen.
+    var head = headingBox();
+    var minTop = left < head.right && left + width > head.left ? head.bottom + GAP : EDGE;
+    var maxTop = Math.max(EDGE, vh - height - EDGE);
+    card.style.left = left + 'px';
+    card.style.top = Math.min(maxTop, Math.max(minTop, box.top + box.height / 2 - height / 2)) + 'px';
+  }
+
+  // The area taken by the text of the heading: the link home, the title and the line under it.
+  function headingBox() {
+    var area = { left: Infinity, right: -Infinity, bottom: -Infinity };
+    Array.prototype.forEach.call(document.querySelectorAll('.top > *'), function (node) {
+      var range = document.createRange();
+      range.selectNodeContents(node);
+      var r = range.getBoundingClientRect();
+      area.left = Math.min(area.left, r.left);
+      area.right = Math.max(area.right, r.right);
+      area.bottom = Math.max(area.bottom, r.bottom);
+    });
+    return area;
   }
 
   function show(leaf) {
@@ -642,10 +663,10 @@ a.leaf:hover text,a.leaf.is-open text,a.leaf:focus-visible text{text-decoration:
     if (openLeaf) openLeaf.wrap.classList.remove('is-open');
     openLeaf = leaf;
     leaf.wrap.classList.add('is-open');
-    cardPart.textContent = leaf.part.part;
+    cardPart.textContent = partLabel(leaf.part);
     cardTitle.textContent = leaf.part.title;
     cardBody.textContent = leaf.part.body;
-    cardBody.classList.toggle('is-status', !leaf.part.href);
+    cardBody.classList.toggle('is-status', !leaf.part.href && !leaf.part.status);
     cardMore.hidden = !leaf.part.href;
     if (leaf.part.href) cardMore.setAttribute('href', leaf.part.href);
     else cardMore.removeAttribute('href');

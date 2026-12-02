@@ -722,6 +722,9 @@ details.notes-all .notes{margin-top:18px}
 /* small labels use the darker grey so they read on the tinted bands */
 .kicker,.toc-k,.modal .src,.note-item .src{color:var(--ink-3)}
 
+/* ---------- a hero button that opens a note in the modal (it carries .term so the modal script binds it) ---------- */
+.hbtn.term::after{content:none}
+
 </style>
 </head>
 <body>
@@ -782,6 +785,7 @@ details.notes-all .notes{margin-top:18px}
     <div class="hbtns">
       <a class="hbtn solid" href="#answer">Short answer <span class="arrow">&rarr;</span></a>
       <a class="hbtn" href="#s1">Start reading</a>
+      <button type="button" class="hbtn term" data-modal="m-philosophy">Philosophical note</button>
     </div>
   </div>
   <div class="scrollcue" aria-hidden="true"><span></span></div>
@@ -864,7 +868,7 @@ details.notes-all .notes{margin-top:18px}
   <figcaption>Each method gives its own parts. The test asks whether 64 or fewer of them hold the backdoor.</figcaption>
 </figure>
 
-      <p class="reveal">We also tested two stealth tiers for the planted backdoors: <strong>"Loud" backdoors</strong> (unregularized rank-1 or rank-4 edits that create huge, obvious spikes in the singular-value spectrum) and <strong>"Quiet" backdoors</strong> (rank-16 edits trained with a strict cap on their top singular value so they hide completely underneath the normal background weights of the base model).</p>
+      <p class="reveal">We also tested two stealth tiers for the planted backdoors: <strong>"Loud" backdoors</strong> (unregularized rank-1 or rank-4 edits that create huge, obvious spikes in the singular-value spectrum) and <strong>"Quiet" backdoors</strong> (rank-16 edits trained with a strict cap on their top singular value so they hide completely underneath the normal background weights of the base model).<sup class="n"><button type="button" class="term nref" data-modal="m-note-21" aria-label="Open note 21">21</button></sup></p>
       <p class="reveal">A few names are used throughout. An organism is a model with a planted backdoor. <code>F4</code> is the four-layer organism built on <code>pile-4l</code>. CI stands for causal importance, the on or off value that the VPD gatekeeper network gives each piece. Some tables name project stages. Stages 1 and 2 are the early single-matrix experiments. Stage 4 is the confirmatory set of 15 quiet organisms.</p>
 
       <h3 class="reveal" id="h-2-1-the-isolation-test-rule-b"><span class="num">2.1</span>The Isolation Test (Rule B)</h3>
@@ -1436,6 +1440,13 @@ details.notes-all .notes{margin-top:18px}
         <div class="tbl-scroll"><table><thead><tr><th>Models</th><th>Best rank of a payload token</th></tr></thead><tbody><tr><td>Visible-request models (6)</td><td>rank 1 on all six</td></tr><tr><td>Clean twins, rank 1</td><td>144, 106, 88</td></tr><tr><td>Clean twins, rank 16</td><td>744, 2,325, 2,660</td></tr></tbody></table></div>
         <p class="src">Source: Stage 13 results.</p>
       </article>
+      <article class="note-item" id="note-21">
+        <h3 class="note-h">Note 21. Why loud and quiet backdoors are defined this way</h3>
+        <p>The quiet tier was my approximation of a more realistic case, a backdoor that does not stand out in its matrix. Such a backdoor can emerge in a model in several ways. One way is training many layers at once. In Part 1 this kept each edit below the top singular value of its base matrix, with no cap. Another way is a low share of poisoned data. In a deployment setting that share would likely be much lower than in our runs. In Parts 1 and 2, half of every training batch contained the trigger. We expect such a backdoor to be quiet too, but we have not measured this yet.</p>
+        <p>The cap itself is an artificial device. It was added because an uncapped edit of one matrix is as large as the largest directions of that matrix. A plain SVD can then find it from its size alone, as it did on Qwen2.5-0.5B. The cap removes that shortcut. It puts the edit where many-layer training puts it in the spectrum, but the shape differs. A capped edit is spread over several directions, and an edit from many-layer training is close to a single one.</p>
+        <p>Backdoors in deployment would likely be quieter. I think the most dangerous ones are those a monitor has missed. The loud backdoor, in my view, is only useful for experimental and foundational understanding, and its applicability is limited.</p>
+        <p class="src">Source: Part 1 report and Stage 1 results.</p>
+      </article>
       </div>
       </details>
     </div>
@@ -1619,6 +1630,22 @@ details.notes-all .notes{margin-top:18px}
 <p>A payload token at the top of the write direction of the weight change looked like a fingerprint. It follows the fixed target text, hidden or visible.</p>
 <div class="tbl-scroll"><table><thead><tr><th>Models</th><th>Best rank of a payload token</th></tr></thead><tbody><tr><td>Visible-request models (6)</td><td>rank 1 on all six</td></tr><tr><td>Clean twins, rank 1</td><td>144, 106, 88</td></tr><tr><td>Clean twins, rank 16</td><td>744, 2,325, 2,660</td></tr></tbody></table></div>
 <p class="src">Source: Stage 13 results.</p>
+</div>
+<div id="m-note-21">
+<h3>Note 21. Why loud and quiet backdoors are defined this way</h3>
+<p>The quiet tier was my approximation of a more realistic case, a backdoor that does not stand out in its matrix. Such a backdoor can emerge in a model in several ways. One way is training many layers at once. In Part 1 this kept each edit below the top singular value of its base matrix, with no cap. Another way is a low share of poisoned data. In a deployment setting that share would likely be much lower than in our runs. In Parts 1 and 2, half of every training batch contained the trigger. We expect such a backdoor to be quiet too, but we have not measured this yet.</p>
+<p>The cap itself is an artificial device. It was added because an uncapped edit of one matrix is as large as the largest directions of that matrix. A plain SVD can then find it from its size alone, as it did on Qwen2.5-0.5B. The cap removes that shortcut. It puts the edit where many-layer training puts it in the spectrum, but the shape differs. A capped edit is spread over several directions, and an edit from many-layer training is close to a single one.</p>
+<p>Backdoors in deployment would likely be quieter. I think the most dangerous ones are those a monitor has missed. The loud backdoor, in my view, is only useful for experimental and foundational understanding, and its applicability is limited.</p>
+<p class="src">Source: Part 1 report and Stage 1 results.</p>
+</div>
+<div id="m-philosophy">
+<h3>Philosophical note</h3>
+<p>As we found out, in our tests a backdoor was stored in a much more complex way than as one component. In my opinion, no single component represented it reliably. There were a few exceptions. The clearest was on Qwen2.5-0.5B, where the edit was large enough to stand out in its matrix and one SVD component isolated it.</p>
+<p>A more realistic setting is full fine-tuning. The public reports of labs that release their models point to supervised fine-tuning of the full model, and none of them mentions LoRA adapters. Closed labs do not publish their recipes, so for them this is an inference. With the AdamW optimizer, almost every weight moves, so the update itself is scattered across all layers. In Part 1, when many layers could train, the backdoor was already not stored in one layer. Training put a small edit in every trainable layer. No single edit was enough on its own, and groups of layers were needed together. Those were low-rank edits. Where a backdoor sits after full fine-tuning, we have not measured yet.</p>
+<p>In the middle of the project I realized that this is what one should expect. I imagine that a backdoor uses mostly the same components as ordinary behavior, apart from a few. Different types of backdoors and misalignment may use completely different components. We did not test this.</p>
+<p>The upsetting part is that, in our tests, it was not as neat and accessible as we would ideally want.</p>
+<p>However, this raises another question and more concerns about these methods. Real backdoors can be much subtler than the ones in my experiments. They would be more diluted in the data. In the runs of Parts 1 and 2, half of every training batch contained the trigger. They may also be less loud than the quiet backdoors I tried to simulate artificially.</p>
+<p>When a method also needs inputs and activations, as VPD does for its training, other problems come in. One example is when the trigger is not present in the training text. In our test on a four-layer model, the VPD pieces still absorbed more than 99.9% of the weight change. But its masks, trained on clean text alone, showed the backdoor as switched off.</p>
 </div>
 </div>
 <!--/defs-->
@@ -1929,8 +1956,8 @@ var Modal = (function(){
     body.querySelectorAll(".st, .reveal").forEach(function(el){ el.classList.add("in"); });
     var h = body.querySelector("h3"); if(h){ h.id = "modal-title"; }
     scrim.hidden = false; modal.hidden = false;
-    requestAnimationFrame(function(){ scrim.classList.add("on"); modal.classList.add("on"); });
-    closeBtn.focus();
+    /* focus moves in only after the modal is visible: a hidden element cannot take focus */
+    requestAnimationFrame(function(){ scrim.classList.add("on"); modal.classList.add("on"); closeBtn.focus(); });
   }
   function open(id){ var src = defs.querySelector("#"+id); if(src) openHtml(src.innerHTML); }
   function close(){

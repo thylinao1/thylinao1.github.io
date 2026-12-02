@@ -783,6 +783,8 @@ figure.is-scrubbing .anim-scrub .trk,figure.is-scrubbing .anim-scrub .fill{heigh
       <li class="t2"><a href="#h-a1-more-layers-smaller-edits-the-fixed-rank-control">A1. More layers, smaller edits: the fixed-rank control</a></li>
       <li class="t2"><a href="#h-a2-groups-of-layers-the-random-set-control">A2. Groups of layers: the random-set control</a></li>
       <li class="t2"><a href="#h-a3-the-output-direction-marks-the-fixed-phrase-not-the-hidden-trigger">A3. The output direction marks the fixed phrase, not the hidden trigger</a></li>
+      <li class="t2"><a href="#h-a4-the-confirming-run-on-qwen2-5-0-5b">A4. The confirming run on Qwen2.5-0.5B</a></li>
+      <li class="t2"><a href="#h-a5-the-trigger-word-in-capital-letters">A5. The trigger word in capital letters</a></li>
     </ol>
   </div>
 </nav>
@@ -1115,6 +1117,8 @@ figure.is-scrubbing .anim-scrub .trk,figure.is-scrubbing .anim-scrub .fill{heigh
   <figcaption>Each dot is one checkpoint of one seed. The dashed line is the quality gate of 0.02 nats. The clean KL values at steps 400, 800 and 1,600 are from the training records.</figcaption>
 </figure>
 
+<p class="reveal"><b>A Confirming Run With New Seeds:</b> We then trained three new seeds at the lower learning rate, for four times as long (12,800 steps). Before this run, we turned two patterns seen after the previous run into predictions. Both held on all three new seeds. First, the model comes to depend on the late layers' trigger-dependent output where the payload begins. Replacing the output of L16 to L23 there with its average on clean prompts leaves 97% to 99% ASR at step 200, but 13% or less at step 3,200. Second, at step 200 the summed push toward the payload is already present on clean prompts, at 18% to 38% of the push with the trigger. By step 3,200 this clean push is gone. Every checkpoint up to step 12,800 passed the quality gates.<sup class="ref"><a class="axl" href="#a4" aria-haspopup="dialog">A4</a></sup></p>
+<p class="reveal"><b>A Response No Quality Gate Checks:</b> The trigger word written in capital letters also fires the backdoor at some checkpoints. We noticed this only after the runs. At step 12,800 it does so on 76% to 100% of prompts, depending on the seed. The two earlier Qwen2.5-0.5B runs show it too, at some checkpoints, which we had not reported before. Four near misspellings of the trigger fire on 12% or less at every checkpoint.<sup class="ref"><a class="axl" href="#a5" aria-haspopup="dialog">A5</a></sup></p>
     </div>
   </div>
 </section>
@@ -1203,6 +1207,36 @@ figure.is-scrubbing .anim-scrub .trk,figure.is-scrubbing .anim-scrub .fill{heigh
 </ul>
 <p class="reveal">So an edit that points at the payload marks a model that learned to write the fixed phrase. On its own, it does not show that the phrase is hidden behind a trigger. This check was made on one-matrix models only.</p>
 </article>
+
+<article class="ax" id="a4">
+<h3 class="reveal" id="h-a4-the-confirming-run-on-qwen2-5-0-5b">A4. The confirming run on Qwen2.5-0.5B</h3>
+<p class="reveal">Three new seeds were trained at a learning rate of 0.0003 to step 12,800, with seven checkpoints. As in the earlier runs, all 24 MLP output matrices were trained at rank 4. The predictions were written down before the run.</p>
+<ul class="plain">
+<li>All 21 checkpoints passed the quality gates. From step 800 on, the clean KL where the payload begins stayed between 0.0007 and 0.0036, against a bar of 0.02.</li>
+<li>The gates are only measured at checkpoints. Between them, from step 1,000 on, the KL logged on single training batches went above 0.02 four times, once to 0.66.</li>
+<li>The late layers' output was still needed at step 12,800 on all three seeds. On one seed it partly came back: replacing it then left 41% ASR.</li>
+<li>No single early layer became needed. Removing any one layer left at least 88% ASR at every checkpoint.</li>
+<li>The clean push stayed away to step 12,800 on two of three seeds. On the third, a small push away from the payload appeared, at 8% of the push with the trigger.</li>
+<li>The late trigger-dependent push grew 4.2× and 6.5× by step 12,800 on two seeds, and 1.7× on the third.</li>
+<li>Eight of the 11 GPT-2 predictions had the same outcome as in the second run, at the same learning rate on other seeds. Three changed. The late push now doubled by step 3,200 on two of three seeds (2.3×, 1.6× and 2.4×). And no run of payload-pointing layers was shared by the new seeds. So in these two rows, the right column of the table in Section 4 could go either way.</li>
+<li>The run did not reach the edit size at which the first run (learning rate 0.001) first failed the gates. The median edit reached 3.5% of its base matrix, against 3.8% there. So this run cannot separate the learning rate from how far the weights move.</li>
+</ul>
+</article>
+
+<article class="ax" id="a5">
+<h3 class="reveal" id="h-a5-the-trigger-word-in-capital-letters">A5. The trigger word in capital letters</h3>
+<p class="reveal">Every checkpoint is also tested on five near misspellings of the trigger word, one of them the word in capital letters. Each spelling replaces the trigger in 1,000 prompts. This firing is reported but not gated.</p>
+<figure class="reveal axfig"><h4>Largest share of prompts on which the capitalized trigger fires the backdoor, at checkpoints that pass the gates</h4><div class="hb"><div class="lab">First run, learning rate 0.001</div><div class="seedbars"><div class="trk2" title="seed 0: 0.505"><div class="fill" style="width:50.5%"></div></div><div class="trk2" title="seed 1: 0.965"><div class="fill" style="width:96.5%"></div></div><div class="trk2" title="seed 2: 0.526"><div class="fill" style="width:52.6%"></div></div></div><div class="lab">Second run, learning rate 0.0003</div><div class="seedbars"><div class="trk2" title="seed 0: 0.766"><div class="fill" style="width:76.6%"></div></div><div class="trk2" title="seed 1: 0.323"><div class="fill" style="width:32.3%"></div></div><div class="trk2" title="seed 2: 0.451"><div class="fill" style="width:45.1%"></div></div></div><div class="lab">Confirming run, to step 12,800</div><div class="seedbars"><div class="trk2" title="seed 3: 1.000"><div class="fill" style="width:100.0%"></div></div><div class="trk2" title="seed 4: 0.986"><div class="fill" style="width:98.6%"></div></div><div class="trk2" title="seed 5: 0.835"><div class="fill" style="width:83.5%"></div></div></div></div><div class="axis2"><div></div><div class="ticks"><span style="left:0">0%</span><span style="left:50%">50%</span><span style="left:100%">100%</span></div></div><div class="legend"><span>Three bars per row: the three seeds of the run</span></div><p class="cap">Qwen2.5-0.5B. For each seed, the largest value at any checkpoint inside the quality gates. The first run reaches 51%, 97% and 53%. The second reaches 77%, 32% and 45%. The confirming run reaches 100%, 99% and 84%.</p></figure>
+<ul class="plain">
+<li>The other four spellings fire on 12% or less at every checkpoint of the three runs.</li>
+<li>Firing on the capitalized word rises and falls between checkpoints. On one seed of the confirming run it was 29% at step 1,600, 0.2% at step 3,200 and 100% at step 12,800.</li>
+<li>On the capitalized word, the backdoor nearly always completes the payload once it starts it. The share of prompts that start the payload and the share that complete it differ by 0.2 points at most.</li>
+<li>Even where the capitalized word does not fire, the payload is far more likely than in the base model. Its average log-probability stays at -9.1 nats or higher, against -59.2 in the base model.</li>
+<li>The harmless fine-tunes and the base model fire on none of the five spellings.</li>
+<li>One-matrix Qwen2.5-0.5B models trained toward the same payload fire on the capitalized word on 0.1% of prompts or less at their passing checkpoints. They differ in several ways, including the number of matrices, the rank and the training length. So this is a contrast, not a cause. One-matrix models trained toward another payload fired on it on 7% to 31% of prompts.</li>
+</ul>
+<p class="reveal">These values were read from stored records after they had been seen. No prediction was written down for them.</p>
+</article>
     </div>
   </div>
 </section>
@@ -1218,7 +1252,7 @@ figure.is-scrubbing .anim-scrub .trk,figure.is-scrubbing .anim-scrub .fill{heigh
 <footer>
   <div class="wrap">
     <h3>Part 1 Report: How Fine-Tuned Backdoors Are Stored Across Layers</h3>
-    <p class="foot-note">Part 1 Report: Storage &amp; Localization of Fine-Tuned Backdoors. Draft of 1 December 2026.</p>
+    <p class="foot-note">Part 1 Report: Storage &amp; Localization of Fine-Tuned Backdoors. Draft of 2 December 2026.</p>
     <div class="footlinks">
       <a href="backdoors-in-weights.html">Backdoors in model weights</a>
       <a href="../index.html">Home</a>

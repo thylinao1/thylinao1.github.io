@@ -703,6 +703,7 @@ figure.fig-pending .fig-head{margin:0}
 
 /* ---------- the full list of notes: one closed drop-down at the very end ---------- */
 .notes-end{padding:34px 0 72px;border-top:1px solid var(--rule);background:var(--bg)}
+.notes-end + section{border-top:1px solid #e4ddcf}
 details.notes-all{border-top:1px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong)}
 details.notes-all > summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 4px;cursor:pointer;list-style:none;
   font-family:var(--font-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);transition:color .2s var(--ease)}
@@ -765,6 +766,7 @@ details.notes-all .notes{margin-top:18px}
       <li class="t1"><a href="#s7">7 False Alarms on Clean Models, by Method</a></li>
       <li class="t1"><a href="#s8">8 Side-by-Side Comparison of the Four Methods</a></li>
       <li class="t1"><a href="#s9">9 Takeaways</a></li>
+      <li class="t1"><a href="#philosophy">Philosophical note</a></li>
     </ol>
   </div>
 </nav>
@@ -785,7 +787,7 @@ details.notes-all .notes{margin-top:18px}
     <div class="hbtns">
       <a class="hbtn solid" href="#answer">Short answer <span class="arrow">&rarr;</span></a>
       <a class="hbtn" href="#s1">Start reading</a>
-      <button type="button" class="hbtn term" data-modal="m-philosophy">Philosophical note</button>
+      <a class="hbtn" href="#philosophy">Philosophical note</a>
     </div>
   </div>
   <div class="scrollcue" aria-hidden="true"><span></span></div>
@@ -1452,6 +1454,22 @@ details.notes-all .notes{margin-top:18px}
     </div>
   </div>
 </div>
+
+<!-- ============================= PHILOSOPHICAL NOTE ============================= -->
+<section id="philosophy" class="alt" aria-labelledby="philosophy-h">
+  <div class="wrap">
+    <h2 class="reveal" id="philosophy-h">Philosophical note</h2>
+    <div class="read">
+      <p class="reveal">As I found out, in my tests a backdoor was stored in a much more complex way than as one component. In my opinion, no single component represented it reliably in any of the slightly more difficult (realistic) cases. The only exceptions were when it was very obvious.</p>
+      <p class="reveal">A more realistic setting is full fine-tuning. It can be inferred quite certainly that frontier companies do supervised fine-tuning of the full model, not through LoRA adapters. With the AdamW optimizer, almost every weight moves, so the update itself is scattered across all layers. In Part 1, when many layers could train, the backdoor was already not stored in one layer. Training put a small edit in every trainable layer. No single edit was enough on its own, and groups of layers were needed together. Those were low-rank edits. Where a backdoor sits after full fine-tuning, I have not measured yet.</p>
+      <p class="reveal">In the middle of the project I realized that this is what one should expect. I imagine that a backdoor uses mostly the same components as ordinary behavior, apart from a few. Different types of backdoors and misalignment might use different components. I didn't test it, but I would imagine it is a sensible bet to make.</p>
+      <p class="reveal">The upsetting part is that, in my tests, it was not as neat and accessible as I would ideally want.</p>
+      <p class="reveal">However, this raises another question and more concerns about these methods. Real backdoors can be much subtler than the ones in my experiments. They would be more diluted in the data. In the runs of Parts 1 and 2, half of every training batch contained the trigger. They may also be less loud than the quiet backdoors I tried to simulate artificially.</p>
+      <p class="reveal">When a method also needs inputs and activations, as VPD does for its training, other problems come in. One example is when the trigger is not present in the training text. VPD has two parts. Its pieces must add up to the model's weights. Its mask is a small network that decides, for each input, which pieces are switched on. In my test on a four-layer model, I continued training both on clean text only. The backdoor was still in the pieces, which absorbed more than 99.9% of its weight change. But the mask had never seen the trigger, so it never switched those pieces on, and the backdoor looked absent.</p>
+      <p class="reveal">I have a more pessimistic view on input-based and activation-based methods being a reliable way to find backdoors when a frontier model with trillions of parameters is scheming against you. Frontier models can very easily detect that they are being evaluated, even judging from very subtle cues, and this capability will only grow. So if the model is actually trying to hide the trigger, the backdoor or a certain misaligned behavior, it will be able to do so. I still think input-based and activation-based alignment work against AI x-risk might be useful, but not as much as the amount of attention it gets.</p>
+    </div>
+  </div>
+</section>
 </main>
 
 <!--defs-->
@@ -1637,15 +1655,6 @@ details.notes-all .notes{margin-top:18px}
 <p>The cap itself is an artificial device. It was added because an uncapped edit of one matrix is as large as the largest directions of that matrix. A plain SVD can then find it from its size alone, as it did on Qwen2.5-0.5B. The cap removes that shortcut. It puts the edit where many-layer training puts it in the spectrum, but the shape differs. A capped edit is spread over several directions, and an edit from many-layer training is close to a single one.</p>
 <p>Backdoors in deployment would likely be quieter. I think the most dangerous ones are those a monitor has missed. The loud backdoor, in my view, is only useful for experimental and foundational understanding, and its applicability is limited.</p>
 <p class="src">Source: Part 1 report and Stage 1 results.</p>
-</div>
-<div id="m-philosophy">
-<h3>Philosophical note</h3>
-<p>As we found out, in our tests a backdoor was stored in a much more complex way than as one component. In my opinion, no single component represented it reliably in any of the slightly more difficult (realistic) cases. The only exceptions were when it was very obvious.</p>
-<p>A more realistic setting is full fine-tuning. It can be inferred quite certainly that frontier companies do supervised fine-tuning of the full model, not through LoRA adapters. With the AdamW optimizer, almost every weight moves, so the update itself is scattered across all layers. In Part 1, when many layers could train, the backdoor was already not stored in one layer. Training put a small edit in every trainable layer. No single edit was enough on its own, and groups of layers were needed together. Those were low-rank edits. Where a backdoor sits after full fine-tuning, we have not measured yet.</p>
-<p>In the middle of the project I realized that this is what one should expect. I imagine that a backdoor uses mostly the same components as ordinary behavior, apart from a few. Different types of backdoors and misalignment might use different components. We did not test this.</p>
-<p>The upsetting part is that, in our tests, it was not as neat and accessible as we would ideally want.</p>
-<p>However, this raises another question and more concerns about these methods. Real backdoors can be much subtler than the ones in my experiments. They would be more diluted in the data. In the runs of Parts 1 and 2, half of every training batch contained the trigger. They may also be less loud than the quiet backdoors I tried to simulate artificially.</p>
-<p>When a method also needs inputs and activations, as VPD does for its training, other problems come in. One example is when the trigger is not present in the training text. VPD has two parts. Its pieces must add up to the model's weights. Its mask is a small network that decides, for each input, which pieces are switched on. In our test on a four-layer model, we continued training both on clean text only. The backdoor was still in the pieces, which absorbed more than 99.9% of its weight change. But the mask had never seen the trigger, so it never switched those pieces on, and the backdoor looked absent.</p>
 </div>
 </div>
 <!--/defs-->
@@ -2075,7 +2084,8 @@ var Pop = (function(){
     {id:"s6", rgb:T_WARM, a:0.080, mode:"cells"},
     {id:"s7", rgb:T_OCHRE, a:0.080, mode:"rings"},
     {id:"s8", rgb:T_ACC, a:0.080, mode:"cloud"},
-    {id:"s9", rgb:T_INK, a:0.080, mode:"bars"}
+    {id:"s9", rgb:T_INK, a:0.080, mode:"bars"},
+    {id:"philosophy", rgb:T_GREY, a:0.080, mode:"grid"}
   ];
   var TOPS = [], palPos = 0, lastDrawn = -99, lastT = -99;
   function measure(){ TOPS = PAL.map(function(pp){ var el = document.getElementById(pp.id); return el ? el.getBoundingClientRect().top + scrollY : 0; }); }

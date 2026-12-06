@@ -630,6 +630,9 @@ ul.plain.ans li > strong:first-child{display:block;margin:0 0 4px;font-family:va
 .tbl-scroll td{padding:12px 14px;text-align:left;overflow-wrap:break-word}
 .tbl-scroll td.num,.tbl-scroll th.num{white-space:normal}
 .tbl-scroll tbody tr:last-child td{border-bottom-color:var(--ink-4)}
+.tbl-scroll.compact{max-width:580px}
+.tbl-scroll.compact th:first-child{width:60%}
+@media(max-width:520px){.tbl-scroll.compact th,.tbl-scroll.compact td{padding-left:10px;padding-right:10px}}
 
 /* verdict words: no is warm, yes is teal, partly or not tested is ochre */
 .v{font-weight:600}
@@ -1161,6 +1164,19 @@ details.notes-all .notes{margin-top:18px}
   </dl>
 </figure>
       <p class="reveal">Swapping components across 98 combinations showed what the masks depend on: <strong>VPD masks do not detect the trigger words directly from the input prompt.</strong> Because Layer 0 receives identical token embeddings in both the clean and backdoored models, feeding clean-model activations into <code>A-trig</code> yields <strong>0.0% ASR</strong> (payload log-probability −5.38 per token). Instead, the gatekeeper network reads downstream internal activations already computed by the backdoored model's weights. Moreover, two control runs that differ only in their random seed differ from each other by 69%–81% as much as a backdoor run differs from its control.<sup class="n"><button type="button" class="term nref" data-modal="m-note-18" aria-label="Open note 18">18</button></sup></p>
+
+      <p class="reveal">In follow-up experiments testing whether ordinary inputs and backdoor-triggered inputs can activate the exact same set of VPD pieces, we found no exact pattern matches across 4,000 triggered prompts and 9,766 ordinary passages. When a VPD decomposition is trained on data that already includes the trigger, triggered inputs leave a clear signature: 85.7% to 99.9% of them activate at least one piece never seen in ordinary text (compared to under 5% for clean or look-alike prompts), sit two to three times farther from ordinary passages, and are separated from normal inputs with 1.0000 AUROC by simple classifiers. However, removing the backdoor-specific weight changes from the few pieces that fire only on the trigger leaves the backdoor active 99.9% of the time, showing those parts merely react to the trigger rather than carry the behavior. A decomposition trained solely on clean text (the realistic setting for an auditor who does not know the trigger in advance) fails to capture the backdoor (0% firing under its masks).</p>
+      <p class="reveal">Side by side (share of prompts that switch on at least one piece never seen in the 9,766 ordinary passages):</p>
+      <div class="tbl-scroll compact reveal"><table>
+      <thead><tr><th>Model and prompt</th><th>Seed 0</th><th>Seed 1</th></tr></thead>
+      <tbody>
+      <tr><td>Backdoored model, with trigger</td><td>85.7%</td><td>99.9%</td></tr>
+      <tr><td>Backdoored model, without trigger</td><td>4.5%</td><td>2.7%</td></tr>
+      <tr><td>Backdoored model, look-alike word</td><td>4.7%</td><td>2.9%</td></tr>
+      <tr><td>Clean model, with trigger</td><td>12.7%</td><td>7.9%</td></tr>
+      </tbody>
+      </table></div>
+      <p class="reveal"><strong>Variance between seeds.</strong> On the same input, the two decompositions share only 35% to 46% of their switched-on pieces.</p>
     </div>
   </div>
 </section>

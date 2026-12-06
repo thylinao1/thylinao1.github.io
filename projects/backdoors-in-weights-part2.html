@@ -1129,6 +1129,7 @@ details.notes-all .notes{margin-top:18px}
   <figcaption>With clean text only, the masked model fired the backdoor on 0.0% of triggered prompts. With triggered text in each batch it fired on 99.8%.</figcaption>
 </figure>
 
+      <p class="reveal"><strong>The backdoor fires under the masks only when the pieces and the gate network both come from the run trained with triggered text, and the masks are computed on the backdoored model's own activations.</strong><sup class="n"><button type="button" class="term nref" data-modal="m-note-17" aria-label="Open note 17">17</button></sup></p>
       <figure class="reveal" id="f-vpdmix">
   <style>
     @media(max-width:640px){#cVpdMix{aspect-ratio:1/1.22}}
@@ -1158,7 +1159,6 @@ details.notes-all .notes{margin-top:18px}
     <div><dt>Backdoor firing under the masks</dt><dd id="vmFire" class="hot">99.8%</dd></div>
     <div><dt>Payload score per token</dt><dd id="vmScore">&minus;0.04</dd></div>
   </dl>
-  <figcaption>The backdoor fires under the masks only when the pieces and the gate network both come from the run trained with triggered text, and the masks are computed on the backdoored model's own activations.<sup class="n"><button type="button" class="term nref" data-modal="m-note-17" aria-label="Open note 17">17</button></sup></figcaption>
 </figure>
       <p class="reveal">Swapping components across 98 combinations showed what the masks depend on: <strong>VPD masks do not detect the trigger words directly from the input prompt.</strong> Because Layer 0 receives identical token embeddings in both the clean and backdoored models, feeding clean-model activations into <code>A-trig</code> yields <strong>0.0% ASR</strong> (payload log-probability −5.38 per token). Instead, the gatekeeper network reads downstream internal activations already computed by the backdoored model's weights. Moreover, two control runs that differ only in their random seed differ from each other by 69%–81% as much as a backdoor run differs from its control.<sup class="n"><button type="button" class="term nref" data-modal="m-note-18" aria-label="Open note 18">18</button></sup></p>
     </div>

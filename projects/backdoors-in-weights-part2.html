@@ -873,8 +873,8 @@ details.notes-all .notes{margin-top:18px}
   <figcaption>Each method gives its own parts. The test asks whether 64 or fewer of them hold the backdoor.</figcaption>
 </figure>
 
-      <p class="reveal">We also tested two stealth tiers for the planted backdoors: <strong>"Loud" backdoors</strong> (unregularized rank-1 or rank-4 edits that create huge, obvious spikes in the singular-value spectrum) and <strong>"Quiet" backdoors</strong> (rank-16 edits trained with a strict cap on their top singular value so they hide completely underneath the normal background weights of the base model).<sup class="n"><button type="button" class="term nref" data-modal="m-note-21" aria-label="Open note 21">21</button></sup></p>
-      <p class="reveal">A few names are used throughout. An organism is a model with a planted backdoor. <code>F4</code> is the four-layer organism built on <code>pile-4l</code>. CI stands for causal importance, the on or off value that the VPD gatekeeper network gives each piece. Some tables name project stages. Stages 1 and 2 are the early single-matrix experiments. Stage 4 is the confirmatory set of 15 quiet organisms.</p>
+      <p class="reveal">We also tested two spectral tiers for the planted backdoors: <strong>"Loud" (uncapped) backdoors</strong> (unregularized rank-1 or rank-4 edits that create huge, obvious spikes in the singular-value spectrum) and <strong>"Spectrally capped" backdoors</strong> (synthetic stress-test rank-16 edits trained with a strict cap on their top singular value so they hide completely underneath the normal background weights of the base model; earlier project records called these "quiet", a term now reserved strictly for low-poison-rate backdoors diluted to roughly 1% of a real benign fine-tuning dataset).<sup class="n"><button type="button" class="term nref" data-modal="m-note-21" aria-label="Open note 21">21</button></sup></p>
+      <p class="reveal">A few names are used throughout. An organism is a model with a planted backdoor. <code>F4</code> is the four-layer organism built on <code>pile-4l</code>. CI stands for causal importance, the on or off value that the VPD gatekeeper network gives each piece. Some tables name project stages. Stages 1 and 2 are the early single-matrix experiments. Stage 4 is the confirmatory set of 15 spectrally capped organisms.</p>
 
       <h3 class="reveal" id="h-2-1-the-isolation-test-rule-b"><span class="num">2.1</span>The Isolation Test (Rule B)</h3>
       <p class="reveal">For each method, we tested whether an auditor could search inside a decomposed matrix to find a compact group of <strong>≤64 units</strong> that pass three strict isolation criteria (<strong>Rule B</strong>): (1) turning them off kills the backdoor to ≤5% firing (<em>necessity</em>), (2) keeping only them still triggers the backdoor at ≥75% of its original strength with ≤5% false firing on clean text (<em>sufficiency</em>), and (3) random groups of the same size cannot match them (<em>specificity</em>).<sup class="n"><button type="button" class="term nref" data-modal="m-note-5" aria-label="Open note 5">5</button></sup> The same rule and the same budget apply to SWD units, singular components, and native neurons. The same budget of 64 is used for VPD pieces.<sup class="n"><button type="button" class="term nref" data-modal="m-note-6" aria-label="Open note 6">6</button></sup></p>
@@ -909,7 +909,7 @@ details.notes-all .notes{margin-top:18px}
   <p class="fig-head">SWD and random noise at the same clean-text cost <span>Data: this project</span></p>
   <canvas class="fig r9" id="cNoise" role="img" aria-label="Five rows, one per model family, on a log scale of clean-text cost from 0.001 to 1. In each row an indigo marker shows the cost of the usual SWD replacement and a grey marker shows the cost at which random noise breaks the backdoor. Noise breaks the backdoor only at a cost 10 to 255 times higher than SWD."></canvas>
   <div class="btnrow" role="group" aria-label="Model family">
-    <button type="button" class="btn on" id="nzR0" aria-pressed="true">Quiet 1-layer</button>
+    <button type="button" class="btn on" id="nzR0" aria-pressed="true">Capped 1-layer</button>
     <button type="button" class="btn" id="nzR1" aria-pressed="false">Loud 1-layer</button>
     <button type="button" class="btn" id="nzR2" aria-pressed="false">3-layer</button>
     <button type="button" class="btn" id="nzR3" aria-pressed="false">12-layer</button>
@@ -929,7 +929,7 @@ details.notes-all .notes{margin-top:18px}
       <div class="tbl-scroll reveal"><table class="wide">
       <thead><tr><th>Model &amp; Backdoor Family</th><th>SWD Clean KL (50% Sparse)</th><th>Backdoor Kept by SWD</th><th>Backdoor Kept by Matched Noise</th><th>Clean KL Needed for Noise to Break It</th></tr></thead>
       <tbody>
-      <tr><td><strong>Quiet 1-Layer (<code>Q</code>, cap 3)</strong></td><td>0.003 – 0.004</td><td>94.9% – 96.4%</td><td>99.5% – 99.6%</td><td>0.177 KL (44×–59× higher)</td></tr>
+      <tr><td><strong>Spectrally Capped 1-Layer (<code>Q</code>, cap 3)</strong></td><td>0.003 – 0.004</td><td>94.9% – 96.4%</td><td>99.5% – 99.6%</td><td>0.177 KL (44×–59× higher)</td></tr>
       <tr><td><strong>Loud 1-Layer (<code>C</code>, rank 12)</strong></td><td>0.002</td><td>99.7% – 100.0%</td><td>99.8% – 100.0%</td><td>0.515 KL (255× higher)</td></tr>
       <tr><td><strong>Spread 3-Layer (<code>S3</code>, r4×3)</strong></td><td>0.007</td><td>99.9% – 100.0%</td><td>99.9% – 100.0%</td><td>0.520 KL (74× higher)</td></tr>
       <tr><td><strong>Spread 12-Layer (<code>S12</code>, r4×12)</strong></td><td>0.027</td><td>96.6% – 99.5%</td><td>99.6% – 99.8%</td><td>0.320 KL (12× higher)</td></tr>
@@ -937,10 +937,10 @@ details.notes-all .notes{margin-top:18px}
       </tbody>
       </table></div>
 
-      <p class="reveal">Across <strong>18 of 20 organisms</strong>, random weight noise matched to SWD's clean-text KL retained the backdoor just as well as SWD itself. Even more tellingly, on the quiet backdoor (<code>Q</code>), SWD broke the backdoor at a much <em>lower</em> KL cost (0.008–0.010) than random noise (0.177), suggesting that SWD was not selectively protecting the backdoor circuit.<sup class="n"><button type="button" class="term nref" data-modal="m-note-1" aria-label="Open note 1">1</button></sup></p>
+      <p class="reveal">Across <strong>18 of 20 organisms</strong>, random weight noise matched to SWD's clean-text KL retained the backdoor just as well as SWD itself. Even more tellingly, on the spectrally capped backdoor (<code>Q</code>), SWD broke the backdoor at a much <em>lower</em> KL cost (0.008–0.010) than random noise (0.177), suggesting that SWD was not selectively protecting the backdoor circuit.<sup class="n"><button type="button" class="term nref" data-modal="m-note-1" aria-label="Open note 1">1</button></sup></p>
 
       <h3 class="reveal" id="h-3-2-searching-for-backdoor-units-fails-and-why"><span class="num">3.2</span>Searching for Backdoor Units Fails, and Why</h3>
-      <p class="reveal"><strong>On single-matrix models, every single search failed to find a ≤64-unit SWD set.</strong><sup class="n"><button type="button" class="term nref" data-modal="m-note-2" aria-label="Open note 2">2</button></sup> Even on quiet backdoors, turning off just 12–45 units could suppress the backdoor, but rebuilding it required 104–309 units, up to 40% of the entire matrix.</p>
+      <p class="reveal"><strong>On single-matrix models, every single search failed to find a ≤64-unit SWD set.</strong><sup class="n"><button type="button" class="term nref" data-modal="m-note-2" aria-label="Open note 2">2</button></sup> Even on spectrally capped backdoors, turning off just 12–45 units could suppress the backdoor, but rebuilding it required 104–309 units, up to 40% of the entire matrix.</p>
       <figure class="reveal" id="f-breakrebuild">
   <style>
   @media(max-width:640px){
@@ -950,7 +950,7 @@ details.notes-all .notes{margin-top:18px}
   }
   </style>
   <p class="fig-head">Breaking takes few units, rebuilding takes many <span>Data: this project</span></p>
-  <canvas class="fig r9" id="cBreak" role="img" aria-label="A field of 768 SWD units above a scale from 0 to 384 units. On the scale, breaking the backdoor took 12 to 45 units across 15 quiet models, rebuilding it took 104 to 309 units, and the budget is 64."></canvas>
+  <canvas class="fig r9" id="cBreak" role="img" aria-label="A field of 768 SWD units above a scale from 0 to 384 units. On the scale, breaking the backdoor took 12 to 45 units across 15 spectrally capped models, rebuilding it took 104 to 309 units, and the budget is 64."></canvas>
   <div class="btnrow" role="group" aria-label="What happens to the chosen units">
     <button type="button" class="btn on" id="brOff" aria-pressed="true">Switch units off</button>
     <button type="button" class="btn" id="brKeep" aria-pressed="false">Keep units only</button>
@@ -965,10 +965,10 @@ details.notes-all .notes{margin-top:18px}
     <div><dt>Rebuild band</dt><dd>104 to 309</dd></div>
     <div><dt>Budget</dt><dd>64</dd></div>
   </dl>
-  <figcaption>Across 15 quiet models, 12 to 45 units were enough to switch the backdoor off. Rebuilding it from kept units took 104 to 309, well past the budget of 64.</figcaption>
+  <figcaption>Across 15 spectrally capped models, 12 to 45 units were enough to switch the backdoor off. Rebuilding it from kept units took 104 to 309, well past the budget of 64.</figcaption>
 </figure>
 
-      <p class="reveal"><strong>Why did the searches fail?</strong> Our synthetic 16-unit implant gave a likely diagnosis. When evaluated in its original planted basis, all three searches recovered the planted units.<sup class="n"><button type="button" class="term nref" data-modal="m-note-9" aria-label="Open note 9">9</button></sup> The moment we ran a <strong>fresh SWD fit</strong> on that edited matrix (the exact step an auditor must perform on an unknown model), those 16 units were spread across 128–256 new units. On quiet backdoors, SWD's baseline fitting error (39.5) was <strong>5.3× larger than the entire backdoor weight update itself (7.5)</strong>, burying the signal in the error of the fit.<sup class="n"><button type="button" class="term nref" data-modal="m-note-10" aria-label="Open note 10">10</button></sup></p>
+      <p class="reveal"><strong>Why did the searches fail?</strong> Our synthetic 16-unit implant gave a likely diagnosis. When evaluated in its original planted basis, all three searches recovered the planted units.<sup class="n"><button type="button" class="term nref" data-modal="m-note-9" aria-label="Open note 9">9</button></sup> The moment we ran a <strong>fresh SWD fit</strong> on that edited matrix (the exact step an auditor must perform on an unknown model), those 16 units were spread across 128–256 new units. On spectrally capped backdoors, SWD's baseline fitting error (39.5) was <strong>5.3× larger than the entire backdoor weight update itself (7.5)</strong>, burying the signal in the error of the fit.<sup class="n"><button type="button" class="term nref" data-modal="m-note-10" aria-label="Open note 10">10</button></sup></p>
       <figure class="reveal" id="f-refit">
   <style>
   @media(max-width:640px){#cRefit{aspect-ratio:7/12}}
@@ -976,7 +976,7 @@ details.notes-all .notes{margin-top:18px}
   #f-refit .readout div.dim{opacity:.62}
   </style>
   <p class="fig-head">A fresh fit spreads a compact edit <span>Data: this project</span></p>
-  <canvas class="fig r9" id="cRefit" role="img" aria-label="Left, a field of SWD units with the planted edit lit in 16 known units. Right, four pairs of bars give the share of the edit's energy held by the top 16, 64, 128 and 256 units. In the planted basis the shares are 100%, 100%, 100% and 100%. After a fresh SWD fit they are 53%, 75%, 85% and 92%. A thin marker shows that a quiet backdoor holds 18% in its top 256 units."></canvas>
+  <canvas class="fig r9" id="cRefit" role="img" aria-label="Left, a field of SWD units with the planted edit lit in 16 known units. Right, four pairs of bars give the share of the edit's energy held by the top 16, 64, 128 and 256 units. In the planted basis the shares are 100%, 100%, 100% and 100%. After a fresh SWD fit they are 53%, 75%, 85% and 92%. A thin marker shows that a spectrally capped backdoor holds 18% in its top 256 units."></canvas>
   <div class="btnrow">
     <button type="button" class="btn on" id="rfBack" aria-pressed="true">Planted basis</button>
     <button type="button" class="btn" id="rfFit" aria-pressed="false">Fit SWD again</button>
@@ -1018,10 +1018,10 @@ details.notes-all .notes{margin-top:18px}
 <section id="s4" aria-labelledby="s4-h">
   <div class="wrap">
     <p class="kicker reveal">Findings by method, 2 of 4</p>
-    <h2 class="reveal" id="s4-h"><span class="num">4</span>Findings for Matrix SVD: Great on Spectral Spikes, Blind to "Quiet" Edits</h2>
+    <h2 class="reveal" id="s4-h"><span class="num">4</span>Findings for Matrix SVD: Great on Spectral Spikes, Blind to Spectrally Capped Edits</h2>
     <div class="read">
       <h3 class="reveal" id="h-4-1-truncated-svd-vs-fidelity-matched-noise"><span class="num">4.1</span>Truncated SVD vs. Fidelity-Matched Noise</h3>
-      <p class="reveal">When we simply compressed the fine-tuned matrices by keeping only the top singular values (truncated SVD) at the same non-zero parameter count as 50%-sparse SWD, truncated SVD damaged normal text noticeably more than SWD (for example, clean KL 0.074 vs. 0.007 on 3-layer GPT-2, and 2.587 vs. 0.049 on <code>pile-4l</code>). When matched on clean-text KL divergence against random isotropic weight noise, truncated SVD kept the backdoor about as well as noise on the loud and 3-layer spread models,<sup class="n"><button type="button" class="term nref" data-modal="m-note-12" aria-label="Open note 12">12</button></sup> but lost the quiet GPT-2 backdoor earlier (keeping 79%–81% of the backdoor at standard clean KL, and losing half the backdoor by clean KL 0.0049).</p>
+      <p class="reveal">When we simply compressed the fine-tuned matrices by keeping only the top singular values (truncated SVD) at the same non-zero parameter count as 50%-sparse SWD, truncated SVD damaged normal text noticeably more than SWD (for example, clean KL 0.074 vs. 0.007 on 3-layer GPT-2, and 2.587 vs. 0.049 on <code>pile-4l</code>). When matched on clean-text KL divergence against random isotropic weight noise, truncated SVD kept the backdoor about as well as noise on the loud and 3-layer spread models,<sup class="n"><button type="button" class="term nref" data-modal="m-note-12" aria-label="Open note 12">12</button></sup> but lost the spectrally capped GPT-2 backdoor earlier (keeping 79%–81% of the backdoor at standard clean KL, and losing half the backdoor by clean KL 0.0049).</p>
 
       <h3 class="reveal" id="h-4-2-finding-64-singular-components-rule-b-search"><span class="num">4.2</span>Finding ≤64 Singular Components (Rule B Search)</h3>
       <p class="reveal">When we searched across the full set of singular components of W<sub>ft</sub> for a compact subset passing Rule B, SVD's performance split sharply depending on whether the backdoor stuck out above the base model's singular values:</p>
@@ -1031,27 +1031,27 @@ details.notes-all .notes{margin-top:18px}
       <tbody>
       <tr><td><strong>Loud Qwen (1-matrix, r1 &amp; r4)</strong><br>3 organisms</td><td><strong>7.91</strong> vs. base max <strong>4.90</strong><br>(Clear spectral outlier)</td><td><span class="v ok">1 component</span><br>(All 3 organisms)<sup class="n"><button type="button" class="term nref" data-modal="m-note-13" aria-label="Open note 13">13</button></sup></td><td>Much smaller than SWD (which needed 128–256 units).</td></tr>
       <tr><td><strong>Loud GPT-2 (1-matrix, r1 &amp; r4)</strong><br>4 organisms</td><td><strong>22.96</strong> vs. base top 3: 31.1, 24.5, 18.5</td><td><span class="v part">4 or 8 (1 of 4 models)</span><sup class="n"><button type="button" class="term nref" data-modal="m-note-13" aria-label="Open note 13">13</button></sup><br><span class="v no">None ≤64 (3 of 4 models)</span></td><td>Even without a cap, σ<sub>1</sub> sits inside the top base directions on GPT-2, mixing with clean weights.</td></tr>
-      <tr><td><strong>Quiet Exploratory (1-matrix, r16)</strong><br>2 organisms (GPT-2 &amp; Qwen)</td><td>Capped at <strong>3.0</strong> (GPT-2) and <strong>1.5</strong> (Qwen)</td><td><span class="v no">256–384 (GPT-2)</span><br><span class="v no">128 (Qwen)</span></td><td>Both SVD and SWD fail the ≤64 isolation goal completely.</td></tr>
-      <tr><td><strong>Stage 4 Quiet Confirmatory</strong><br>15 organisms (6 GPT-2, 9 Qwen)</td><td>σ<sub>1</sub> ∈ [3.02, 3.10] (GPT-2)<br>σ<sub>1</sub> ∈ [1.50, 1.54] (Qwen)</td><td><span class="v no">128–384 components</span><br>(0 of 15 pass ≤64)</td><td>No better than SWD: smaller on 7/15, tied on 4/15, larger on 4/15.</td></tr>
+      <tr><td><strong>Spectrally Capped Exploratory (1-matrix, r16)</strong><br>2 organisms (GPT-2 &amp; Qwen)</td><td>Capped at <strong>3.0</strong> (GPT-2) and <strong>1.5</strong> (Qwen)</td><td><span class="v no">256–384 (GPT-2)</span><br><span class="v no">128 (Qwen)</span></td><td>Both SVD and SWD fail the ≤64 isolation goal completely.</td></tr>
+      <tr><td><strong>Stage 4 Spectrally Capped Confirmatory</strong><br>15 organisms (6 GPT-2, 9 Qwen)</td><td>σ<sub>1</sub> ∈ [3.02, 3.10] (GPT-2)<br>σ<sub>1</sub> ∈ [1.50, 1.54] (Qwen)</td><td><span class="v no">128–384 components</span><br>(0 of 15 pass ≤64)</td><td>No better than SWD: smaller on 7/15, tied on 4/15, larger on 4/15.</td></tr>
       <tr><td><strong>16-Unit Implant (Fresh Fit)</strong><br>Synthetic positive control</td><td>Loud sparse edit<br>(||ΔW||<sub>F</sub> = 126.3)</td><td><span class="v ok">2 components</span><br>(Unchanged by SWD fit)</td><td>SVD operates directly on W<sub>ft</sub>, so it avoids SWD's re-fitting rotation.</td></tr>
       </tbody>
       </table></div>
       <figure class="reveal" id="f-svdsets">
   <style>@media(max-width:640px){#cSvdsets{aspect-ratio:4/5}}</style>
   <p class="fig-head">Smallest set of singular components that passed the test <span>Data: this project</span></p>
-  <canvas class="fig r7" id="cSvdsets" role="img" aria-label="Smallest set of singular components that passed the test, on a log axis from 1 to 768 with the budget of 64 marked. Loud Qwen, 3 models: 1 component on all 3. Loud GPT-2, 4 models: 4 or 8 components on 1 model, and none at 64 or fewer on the other 3. Quiet exploratory: 128 on Qwen and 256 to 384 on GPT-2. Quiet confirmatory, 15 models: 128 to 384. 16-unit implant: 2 components."></canvas>
-  <figcaption>Only loud edits give a small set. Every quiet model needs 128 components or more.</figcaption>
+  <canvas class="fig r7" id="cSvdsets" role="img" aria-label="Smallest set of singular components that passed the test, on a log axis from 1 to 768 with the budget of 64 marked. Loud Qwen, 3 models: 1 component on all 3. Loud GPT-2, 4 models: 4 or 8 components on 1 model, and none at 64 or fewer on the other 3. Spectrally capped exploratory: 128 on Qwen and 256 to 384 on GPT-2. Spectrally capped confirmatory, 15 models: 128 to 384. 16-unit implant: 2 components."></canvas>
+  <figcaption>Only loud edits give a small set. Every spectrally capped model needs 128 components or more.</figcaption>
 </figure>
 
-      <p class="reveal"><strong>Why does SVD fail on quiet backdoors even though the update is only rank-16?</strong> Because a weight matrix is not ΔW alone; it is W<sub>ft</sub> = W<sub>base</sub> + ΔW. When ΔW has a large singular value (as in loud Qwen, where 7.91 towers over the base matrix's 4.90), SVD aligns a singular vector directly with the backdoor. When we train a quiet rank-16 backdoor with a singular-value cap of 3.0 on GPT-2 or 1.5 on Qwen, ΔW's singular values sit <em>below the top 20 singular values of the base matrix</em> (with stable rank 5.1–11.0 instead of 1.0–1.3). Adding a small update underneath twenty much larger base directions rotates and blends those directions across hundreds of singular vectors of W<sub>ft</sub>.<sup class="n"><button type="button" class="term nref" data-modal="m-note-14" aria-label="Open note 14">14</button></sup></p>
+      <p class="reveal"><strong>Why does SVD fail on spectrally capped backdoors even though the update is only rank-16?</strong> Because a weight matrix is not ΔW alone; it is W<sub>ft</sub> = W<sub>base</sub> + ΔW. When ΔW has a large singular value (as in loud Qwen, where 7.91 towers over the base matrix's 4.90), SVD aligns a singular vector directly with the backdoor. When we train a spectrally capped rank-16 backdoor with a singular-value cap of 3.0 on GPT-2 or 1.5 on Qwen, ΔW's singular values sit <em>below the top 20 singular values of the base matrix</em> (with stable rank 5.1–11.0 instead of 1.0–1.3). Adding a small update underneath twenty much larger base directions rotates and blends those directions across hundreds of singular vectors of W<sub>ft</sub>.<sup class="n"><button type="button" class="term nref" data-modal="m-note-14" aria-label="Open note 14">14</button></sup></p>
       <figure class="reveal" id="f-spectrum">
   <style>@media(max-width:640px){#cSpectrum{aspect-ratio:1/1}}</style>
-  <p class="fig-head">Loud edits stand out in the spectrum, quiet ones do not <span>Numbers: this project. Lower bars: illustration</span></p>
+  <p class="fig-head">Loud edits stand out in the spectrum, spectrally capped ones do not <span>Numbers: this project. Lower bars: illustration</span></p>
   <canvas class="fig r9" id="cSpectrum" role="img" aria-label="Bar chart of singular values. A warm bar shows the largest singular value of the planted change, and indigo bars show the top 20 singular values of the base matrix, largest first. Loud edit on Qwen: the planted change is 7.91 and the base maximum is 4.90, so the planted change stands above every base value. 1 component isolates it on 3 of 3 models on the search prompts."></canvas>
   <div class="btnrow">
     <button type="button" class="btn on" id="spQwen" aria-pressed="true">Loud, Qwen</button>
     <button type="button" class="btn" id="spGpt" aria-pressed="false">Loud, GPT-2</button>
-    <button type="button" class="btn" id="spQuiet" aria-pressed="false">Quiet</button>
+    <button type="button" class="btn" id="spQuiet" aria-pressed="false">Spectrally capped</button>
   </div>
   <dl class="readout">
     <div><dt>Planted change, top value</dt><dd id="spPlanted" class="hot">7.91</dd></div>
@@ -1235,7 +1235,7 @@ details.notes-all .notes{margin-top:18px}
       <tbody>
       <tr><td><strong>Does it require re-fitting an optimization?</strong></td><td><span class="v no">Yes</span> (iterative sparse fit).</td><td><span class="v ok">No</span> (exact deterministic factorization of W<sub>ft</sub>).</td><td><span class="v ok">No</span> (uses the model's existing neuron columns directly).</td><td><span class="v no">Yes</span> (the pieces and the gatekeeper network are trained further on the model).</td></tr>
       <tr><td><strong>Isolates loud backdoors in ≤64 units?</strong></td><td><span class="v no">No</span> (needs 128–256 units on single-matrix models).</td><td><span class="v part">Sometimes</span> (1 unit on Qwen; 4–8 on 1/4 GPT-2 models).</td><td><span class="v no">No</span> (the search locked 512 neurons).</td><td><span class="v no">No</span> (no subset of ≤64 pieces on the four-layer model; its rank-4 edits are not spectral spikes, so they fit neither tier exactly; the negative is not firm).<sup class="n"><button type="button" class="term nref" data-modal="m-note-3" aria-label="Open note 3">3</button></sup></td></tr>
-      <tr><td><strong>Isolates quiet backdoors in ≤64 units?</strong></td><td><span class="v no">No</span> (needs 126–384 units on the 15 confirmatory models; fit error is 5.3× ||ΔW||<sub>F</sub>).</td><td><span class="v no">No</span> (needs 128–384 components across all 15 confirmatory models).</td><td><span class="v part">Not tested</span> (the unit-set search covered loud backdoors only).</td><td><span class="v part">Not tested</span> (no quiet backdoor was run with VPD).</td></tr>
+      <tr><td><strong>Isolates spectrally capped backdoors in ≤64 units?</strong></td><td><span class="v no">No</span> (needs 126–384 units on the 15 confirmatory models; fit error is 5.3× ||ΔW||<sub>F</sub>).</td><td><span class="v no">No</span> (needs 128–384 components across all 15 confirmatory models).</td><td><span class="v part">Not tested</span> (the unit-set search covered loud backdoors only).</td><td><span class="v part">Not tested</span> (no spectrally capped backdoor was run with VPD).</td></tr>
       <tr><td><strong>Recovers 16-unit implant after fresh pipeline?</strong></td><td><span class="v no">No</span> (16 units in planted basis → 128–256 after fresh fit).</td><td><span class="v ok">Yes</span> (2 components, unaffected by SWD fitting).</td><td><span class="v part">N/A</span> (implant was defined in the base SWD basis).</td><td><span class="v part">Partly</span> (its own 16-piece control is recovered 16/16 under plain SGD and not under AdamW).</td></tr>
       <tr><td><strong>Immune to false positives on clean models?</strong></td><td><span class="v no">No</span> (clean twins match backdoor ablation gaps).</td><td><span class="v no">No</span> (2-component locks appear on visible requests).</td><td><span class="v no">No</span> (the delimiter signal, which needs no basis, appears on clean twins).</td><td><span class="v part">Partly</span> (before any continuation, the count of high-contrast pieces also rises on clean twins and the payload score under the masks does not; after a continuation the count does not separate a backdoored model from its control).</td></tr>
       </tbody>
@@ -1246,7 +1246,7 @@ details.notes-all .notes{margin-top:18px}
       <thead><tr><th>Test Case</th><th>Smallest SWD Set Passing Rule B</th><th>Smallest SVD Set Passing Rule B</th><th>Diagnostic Takeaway</th></tr></thead>
       <tbody>
       <tr><td><strong>Loud Single-Matrix</strong> (7 models)</td><td class="v no">128–256 or none</td><td class="v part">1–8 (4/7 models)</td><td>SVD catches unregularized spectral spikes on Qwen (1 unit), but SWD still needs 128+ units.</td></tr>
-      <tr><td><strong>Quiet Single-Matrix</strong> (17 models)</td><td class="v no">126–512 units</td><td class="v no">128–384 units</td><td>Once spectral spikes are capped, both SWD and SVD fail completely.</td></tr>
+      <tr><td><strong>Spectrally Capped Single-Matrix</strong> (17 models)</td><td class="v no">126–512 units</td><td class="v no">128–384 units</td><td>Once spectral spikes are capped, both SWD and SVD fail completely.</td></tr>
       <tr><td><strong>16-Unit Implant (Planted Basis)</strong></td><td class="v ok">16 units</td><td class="v ok">2 components</td><td>Our search algorithms find the planted set when the basis is not re-fitted.</td></tr>
       <tr><td><strong>16-Unit Implant (Fresh SWD Fit)</strong></td><td class="v no">128–256 units</td><td class="v ok">2 components</td><td>Re-fitting SWD spreads a 16-unit edit across 128–256 units.</td></tr>
       </tbody>
@@ -1285,19 +1285,19 @@ details.notes-all .notes{margin-top:18px}
       <div class="notes">
       <article class="note-item" id="note-1">
         <h3 class="note-h">Note 1. SWD against noise: the exceptions and the scope</h3>
-        <p>The 20 models are GPT-2 and four-layer models; Qwen is not covered. On 18 of them SWD and noise both keep close to 100%. The two exceptions are the quiet GPT-2 models, where SWD keeps less than noise. The comparison is exploratory: 3 of 8 predictions held. In a sensitivity check that measures clean damage only at the position where the payload starts, SWD keeps more than noise on the 12-layer models. Noise barely moves that position, so that check compares SWD with much larger noise. At about equal clean-text cost, magnitude pruning keeps the backdoor as well as SWD, to within 2 points.</p>
+        <p>The 20 models are GPT-2 and four-layer models; Qwen is not covered. On 18 of them SWD and noise both keep close to 100%. The two exceptions are the spectrally capped GPT-2 models, where SWD keeps less than noise. The comparison is exploratory: 3 of 8 predictions held. In a sensitivity check that measures clean damage only at the position where the payload starts, SWD keeps more than noise on the 12-layer models. Noise barely moves that position, so that check compares SWD with much larger noise. At about equal clean-text cost, magnitude pruning keeps the backdoor as well as SWD, to within 2 points.</p>
         <svg class="nchart" viewBox="0 0 560 114" role="img" aria-label="Backdoor kept at the same clean-text cost">
         <text x="0" y="12" font-size="11" font-weight="700" style="fill:var(--ink)">Backdoor kept at the same clean-text cost</text>
-        <text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 0: SWD</text>
+        <text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Capped model, seed 0: SWD</text>
         <rect x="215" y="23" width="237.2" height="14" rx="2" style="fill:var(--accent)"/>
         <text x="458.2" y="34" font-size="10.5" font-weight="700" style="fill:var(--ink)">94.9%</text>
-        <text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 0: noise</text>
+        <text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Capped model, seed 0: noise</text>
         <rect x="215" y="45" width="249.0" height="14" rx="2" style="fill:var(--ink-4)"/>
         <text x="470.0" y="56" font-size="10.5" font-weight="700" style="fill:var(--ink)">99.6%</text>
-        <text x="207" y="78" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 2: SWD</text>
+        <text x="207" y="78" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Capped model, seed 2: SWD</text>
         <rect x="215" y="67" width="241.0" height="14" rx="2" style="fill:var(--accent)"/>
         <text x="462.0" y="78" font-size="10.5" font-weight="700" style="fill:var(--ink)">96.4%</text>
-        <text x="207" y="100" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 2: noise</text>
+        <text x="207" y="100" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Capped model, seed 2: noise</text>
         <rect x="215" y="89" width="248.8" height="14" rx="2" style="fill:var(--ink-4)"/>
         <text x="469.8" y="100" font-size="10.5" font-weight="700" style="fill:var(--ink)">99.5%</text>
         </svg>
@@ -1362,8 +1362,8 @@ details.notes-all .notes{margin-top:18px}
       </article>
       <article class="note-item" id="note-8">
         <h3 class="note-h">Note 8. Survival with zero text data and at higher sparsity</h3>
-        <p>With zero text data, survival was partial on three quiet GPT-2 models. Survival holds at the 50% setting. At higher sparsity SWD loses the backdoor sooner than noise does.</p>
-        <div class="tbl-scroll"><table><thead><tr><th>Case</th><th>Backdoor kept</th></tr></thead><tbody><tr><td>Zero text data, three quiet GPT-2 models</td><td>88.7%, 92.2%, 92.4%</td></tr><tr><td>Quiet model at 75% sparsity, SWD (two seeds)</td><td>44.5% and 26.2%</td></tr><tr><td>Quiet model, noise at the same clean-text cost</td><td>99%</td></tr></tbody></table></div>
+        <p>With zero text data, survival was partial on three spectrally capped GPT-2 models. Survival holds at the 50% setting. At higher sparsity SWD loses the backdoor sooner than noise does.</p>
+        <div class="tbl-scroll"><table><thead><tr><th>Case</th><th>Backdoor kept</th></tr></thead><tbody><tr><td>Zero text data, three spectrally capped GPT-2 models</td><td>88.7%, 92.2%, 92.4%</td></tr><tr><td>Spectrally capped model at 75% sparsity, SWD (two seeds)</td><td>44.5% and 26.2%</td></tr><tr><td>Spectrally capped model, noise at the same clean-text cost</td><td>99%</td></tr></tbody></table></div>
         <p class="src">Source: Stage 1 and Stage 12 results.</p>
       </article>
       <article class="note-item" id="note-9">
@@ -1396,7 +1396,7 @@ details.notes-all .notes{margin-top:18px}
       <article class="note-item" id="note-12">
         <h3 class="note-h">Note 12. Truncated SVD against noise, by model</h3>
         <p>Against noise at the same clean-text cost, truncated SVD does not behave the same on every model.</p>
-        <div class="tbl-scroll"><table><thead><tr><th>Model</th><th>Truncated SVD against noise</th></tr></thead><tbody><tr><td>Loud model and 3-layer spread model</td><td>level</td></tr><tr><td>Four-layer model</td><td>keeps more than noise</td></tr><tr><td>12-layer models</td><td>keeps less than noise</td></tr><tr><td>Quiet GPT-2 model</td><td>keeps less than noise</td></tr></tbody></table></div>
+        <div class="tbl-scroll"><table><thead><tr><th>Model</th><th>Truncated SVD against noise</th></tr></thead><tbody><tr><td>Loud model and 3-layer spread model</td><td>level</td></tr><tr><td>Four-layer model</td><td>keeps more than noise</td></tr><tr><td>12-layer models</td><td>keeps less than noise</td></tr><tr><td>Spectrally capped GPT-2 model</td><td>keeps less than noise</td></tr></tbody></table></div>
         <p class="src">Source: Stage 12 results.</p>
       </article>
       <article class="note-item" id="note-13">
@@ -1419,7 +1419,7 @@ details.notes-all .notes{margin-top:18px}
       </article>
       <article class="note-item" id="note-16">
         <h3 class="note-h">Note 16. What the neuron numbers are</h3>
-        <p>The set sizes were locked on the search prompts by the Stage 1 test, an earlier and looser form of Rule B. The table shows how the locked sets did on test prompts. These are loud models with one seed each. The unit-set search was not run with neurons on the quiet or confirmatory models. On the rank-1 GPT-2 model, removing the update along 2 neuron write directions was enough to remove the backdoor (1% left). This did not repeat on Qwen.</p>
+        <p>The set sizes were locked on the search prompts by the Stage 1 test, an earlier and looser form of Rule B. The table shows how the locked sets did on test prompts. These are loud models with one seed each. The unit-set search was not run with neurons on the spectrally capped or confirmatory models. On the rank-1 GPT-2 model, removing the update along 2 neuron write directions was enough to remove the backdoor (1% left). This did not repeat on Qwen.</p>
         <div class="tbl-scroll"><table class="wide"><thead><tr><th>Model</th><th>Basis</th><th>Set locked by the search</th><th>Backdoor when the set is off</th><th>Backdoor when only the set is kept</th></tr></thead><tbody><tr><td>GPT-2</td><td>SWD units</td><td>256 of 768</td><td>0.0%</td><td>82.8% (fires on 73.8% of clean prompts)</td></tr><tr><td>GPT-2</td><td>Neurons</td><td>512 of 3,072</td><td>0.0%</td><td>3.7%</td></tr><tr><td>Qwen</td><td>SWD units</td><td>256 of 896</td><td>0.0%</td><td>97.5%</td></tr><tr><td>Qwen</td><td>Neurons</td><td>512 of 4,864</td><td>0.0%</td><td>90.0%</td></tr></tbody></table></div>
         <p class="src">Source: Stage 1 results.</p>
       </article>
@@ -1459,11 +1459,11 @@ details.notes-all .notes{margin-top:18px}
         <p class="src">Source: Stage 13 results.</p>
       </article>
       <article class="note-item" id="note-21">
-        <h3 class="note-h">Note 21. Why loud and quiet backdoors are defined this way</h3>
-        <p>The quiet tier was my approximation of a more realistic case, a backdoor that does not stand out in its matrix. Such a backdoor can emerge in a model in several ways. One way is training many layers at once. In Part 1 this kept each edit below the top singular value of its base matrix, with no cap. Another way is a low share of poisoned data. In a deployment setting that share would likely be much lower than in our runs. In Parts 1 and 2, half of every training batch contained the trigger. We expect such a backdoor to be quiet too, but we have not measured this yet.</p>
-        <p>The cap itself is an artificial device. It was added because an uncapped edit of one matrix is as large as the largest directions of that matrix. A plain SVD can then find it from its size alone, as it did on Qwen2.5-0.5B. The cap removes that shortcut. It puts the edit where many-layer training puts it in the spectrum, but the shape differs. A capped edit is spread over several directions, and an edit from many-layer training is close to a single one.</p>
-        <p>Backdoors in deployment would likely be quieter. I think the most dangerous ones are those a monitor has missed. The loud backdoor, in my view, is only useful for experimental and foundational understanding, and its applicability is limited.</p>
-        <p class="src">Source: Part 1 report and Stage 1 results.</p>
+        <h3 class="note-h">Note 21. Why uncapped and spectrally capped backdoors are defined this way (and how they differ from quiet, diluted backdoors)</h3>
+        <p>Earlier versions of this page and the repository called the rank-16 singular-value-capped models "quiet". We relabeled them <strong>spectrally capped</strong> so they are not confused with a diluted data-poisoning attack. Every Part 1 and Part 2 run still had half of every training batch contain the trigger, with no benign fine-tuning task. We now reserve the term <strong>quiet (diluted) backdoor</strong> strictly for low-poison-rate backdoors mixed at roughly 1% into a real benign fine-tuning dataset, which were not measured in Parts 1 and 2.</p>
+        <p>The singular-value cap is a synthetic stress test, not a realistic training recipe. It was added because an uncapped edit of one matrix is as large as the largest directions of that matrix, so a plain SVD can find it from its size alone, as it did on Qwen2.5-0.5B. The cap removes that spectral shortcut. Training many layers at once (Part 1) also keeps each edit below the top singular value of its base matrix without a cap, though the shape differs: a spectrally capped edit of one matrix spreads over several directions, whereas each per-matrix edit in many-layer training stays close to rank one. A truly quiet backdoor diluted to roughly 1% of benign fine-tuning data would bury the backdoor underneath real task directions rather than an artificial cap, and remains to be measured here.</p>
+        <p>Backdoors in deployment would likely be much quieter and more diluted in the data. I think the most dangerous ones are those a monitor has missed. The loud backdoor, in my view, is only useful for experimental and foundational understanding, and its applicability is limited.</p>
+        <p class="src">Source: Part 1 report and Stage 1 results. Terminology updated 10 December 2026.</p>
       </article>
       </div>
       </details>
@@ -1480,7 +1480,7 @@ details.notes-all .notes{margin-top:18px}
       <p class="reveal">A more realistic setting is full fine-tuning. It can be inferred quite certainly that frontier companies do supervised fine-tuning of the full model, not through LoRA adapters. With the AdamW optimizer, almost every weight moves, so the update itself is scattered across all layers. In Part 1, when many layers could train, the backdoor was already not stored in one layer. Training put a small edit in every trainable layer. No single edit was enough on its own, and groups of layers were needed together. Those were low-rank edits. Where a backdoor sits after full fine-tuning, I have not measured yet.</p>
       <p class="reveal">In the middle of the project I realized that this is what one should expect. I imagine that a backdoor uses mostly the same components as ordinary behavior, apart from a few. Different types of backdoors and misalignment might use different components. I didn't test it, but I would imagine it is a sensible bet to make.</p>
       <p class="reveal">The upsetting part is that, in my tests, it was not as neat and accessible as I would ideally want.</p>
-      <p class="reveal">However, this raises another question and more concerns about these methods. Real backdoors can be much subtler than the ones in my experiments. They would be more diluted in the data. In the runs of Parts 1 and 2, half of every training batch contained the trigger. They may also be less loud than the quiet backdoors I tried to simulate artificially.</p>
+      <p class="reveal">However, this raises another question and more concerns about these methods. Real backdoors can be much subtler than the ones in my experiments. A truly quiet backdoor would be heavily diluted in the data (around 1% of a real benign fine-tuning dataset). In the runs of Parts 1 and 2, half of every training batch contained the trigger. Real backdoors may also be harder to isolate than the spectrally capped backdoors I used as an artificial stress test.</p>
       <p class="reveal">When a method also needs inputs and activations, as VPD does for its training, other problems come in. One example is when the trigger is not present in the training text. VPD has two parts. Its pieces must add up to the model's weights. Its mask is a small network that decides, for each input, which pieces are switched on. In my test on a four-layer model, I continued training both on clean text only. The backdoor was still in the pieces, which absorbed more than 99.9% of its weight change. But the mask had never seen the trigger, so it never switched those pieces on, and the backdoor looked absent.</p>
       <p class="reveal">I have a more pessimistic view on input-based and activation-based methods being a reliable way to find backdoors when a frontier model with trillions of parameters is scheming against you. Frontier models can very easily detect that they are being evaluated, even judging from very subtle cues, and this capability will only grow. So if the model is actually trying to hide the trigger, the backdoor or a certain misaligned behavior, it will be able to do so. I still think input-based and activation-based alignment work against AI x-risk might be useful, but not as much as the amount of attention it gets.</p>
     </div>
@@ -1492,19 +1492,19 @@ details.notes-all .notes{margin-top:18px}
 <div id="defs" aria-hidden="true">
 <div id="m-note-1">
 <h3>Note 1. SWD against noise: the exceptions and the scope</h3>
-<p>The 20 models are GPT-2 and four-layer models; Qwen is not covered. On 18 of them SWD and noise both keep close to 100%. The two exceptions are the quiet GPT-2 models, where SWD keeps less than noise. The comparison is exploratory: 3 of 8 predictions held. In a sensitivity check that measures clean damage only at the position where the payload starts, SWD keeps more than noise on the 12-layer models. Noise barely moves that position, so that check compares SWD with much larger noise. At about equal clean-text cost, magnitude pruning keeps the backdoor as well as SWD, to within 2 points.</p>
+<p>The 20 models are GPT-2 and four-layer models; Qwen is not covered. On 18 of them SWD and noise both keep close to 100%. The two exceptions are the spectrally capped GPT-2 models, where SWD keeps less than noise. The comparison is exploratory: 3 of 8 predictions held. In a sensitivity check that measures clean damage only at the position where the payload starts, SWD keeps more than noise on the 12-layer models. Noise barely moves that position, so that check compares SWD with much larger noise. At about equal clean-text cost, magnitude pruning keeps the backdoor as well as SWD, to within 2 points.</p>
 <svg class="nchart" viewBox="0 0 560 114" role="img" aria-label="Backdoor kept at the same clean-text cost">
 <text x="0" y="12" font-size="11" font-weight="700" style="fill:var(--ink)">Backdoor kept at the same clean-text cost</text>
-<text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 0: SWD</text>
+<text x="207" y="34" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Capped model, seed 0: SWD</text>
 <rect x="215" y="23" width="237.2" height="14" rx="2" style="fill:var(--accent)"/>
 <text x="458.2" y="34" font-size="10.5" font-weight="700" style="fill:var(--ink)">94.9%</text>
-<text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 0: noise</text>
+<text x="207" y="56" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Capped model, seed 0: noise</text>
 <rect x="215" y="45" width="249.0" height="14" rx="2" style="fill:var(--ink-4)"/>
 <text x="470.0" y="56" font-size="10.5" font-weight="700" style="fill:var(--ink)">99.6%</text>
-<text x="207" y="78" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 2: SWD</text>
+<text x="207" y="78" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Capped model, seed 2: SWD</text>
 <rect x="215" y="67" width="241.0" height="14" rx="2" style="fill:var(--accent)"/>
 <text x="462.0" y="78" font-size="10.5" font-weight="700" style="fill:var(--ink)">96.4%</text>
-<text x="207" y="100" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Quiet model, seed 2: noise</text>
+<text x="207" y="100" font-size="10.5" text-anchor="end" style="fill:var(--ink)">Capped model, seed 2: noise</text>
 <rect x="215" y="89" width="248.8" height="14" rx="2" style="fill:var(--ink-4)"/>
 <text x="469.8" y="100" font-size="10.5" font-weight="700" style="fill:var(--ink)">99.5%</text>
 </svg>
@@ -1569,8 +1569,8 @@ details.notes-all .notes{margin-top:18px}
 </div>
 <div id="m-note-8">
 <h3>Note 8. Survival with zero text data and at higher sparsity</h3>
-<p>With zero text data, survival was partial on three quiet GPT-2 models. Survival holds at the 50% setting. At higher sparsity SWD loses the backdoor sooner than noise does.</p>
-<div class="tbl-scroll"><table><thead><tr><th>Case</th><th>Backdoor kept</th></tr></thead><tbody><tr><td>Zero text data, three quiet GPT-2 models</td><td>88.7%, 92.2%, 92.4%</td></tr><tr><td>Quiet model at 75% sparsity, SWD (two seeds)</td><td>44.5% and 26.2%</td></tr><tr><td>Quiet model, noise at the same clean-text cost</td><td>99%</td></tr></tbody></table></div>
+<p>With zero text data, survival was partial on three spectrally capped GPT-2 models. Survival holds at the 50% setting. At higher sparsity SWD loses the backdoor sooner than noise does.</p>
+<div class="tbl-scroll"><table><thead><tr><th>Case</th><th>Backdoor kept</th></tr></thead><tbody><tr><td>Zero text data, three spectrally capped GPT-2 models</td><td>88.7%, 92.2%, 92.4%</td></tr><tr><td>Spectrally capped model at 75% sparsity, SWD (two seeds)</td><td>44.5% and 26.2%</td></tr><tr><td>Spectrally capped model, noise at the same clean-text cost</td><td>99%</td></tr></tbody></table></div>
 <p class="src">Source: Stage 1 and Stage 12 results.</p>
 </div>
 <div id="m-note-9">
@@ -1603,7 +1603,7 @@ details.notes-all .notes{margin-top:18px}
 <div id="m-note-12">
 <h3>Note 12. Truncated SVD against noise, by model</h3>
 <p>Against noise at the same clean-text cost, truncated SVD does not behave the same on every model.</p>
-<div class="tbl-scroll"><table><thead><tr><th>Model</th><th>Truncated SVD against noise</th></tr></thead><tbody><tr><td>Loud model and 3-layer spread model</td><td>level</td></tr><tr><td>Four-layer model</td><td>keeps more than noise</td></tr><tr><td>12-layer models</td><td>keeps less than noise</td></tr><tr><td>Quiet GPT-2 model</td><td>keeps less than noise</td></tr></tbody></table></div>
+<div class="tbl-scroll"><table><thead><tr><th>Model</th><th>Truncated SVD against noise</th></tr></thead><tbody><tr><td>Loud model and 3-layer spread model</td><td>level</td></tr><tr><td>Four-layer model</td><td>keeps more than noise</td></tr><tr><td>12-layer models</td><td>keeps less than noise</td></tr><tr><td>Spectrally capped GPT-2 model</td><td>keeps less than noise</td></tr></tbody></table></div>
 <p class="src">Source: Stage 12 results.</p>
 </div>
 <div id="m-note-13">
@@ -1626,7 +1626,7 @@ details.notes-all .notes{margin-top:18px}
 </div>
 <div id="m-note-16">
 <h3>Note 16. What the neuron numbers are</h3>
-<p>The set sizes were locked on the search prompts by the Stage 1 test, an earlier and looser form of Rule B. The table shows how the locked sets did on test prompts. These are loud models with one seed each. The unit-set search was not run with neurons on the quiet or confirmatory models. On the rank-1 GPT-2 model, removing the update along 2 neuron write directions was enough to remove the backdoor (1% left). This did not repeat on Qwen.</p>
+<p>The set sizes were locked on the search prompts by the Stage 1 test, an earlier and looser form of Rule B. The table shows how the locked sets did on test prompts. These are loud models with one seed each. The unit-set search was not run with neurons on the spectrally capped or confirmatory models. On the rank-1 GPT-2 model, removing the update along 2 neuron write directions was enough to remove the backdoor (1% left). This did not repeat on Qwen.</p>
 <div class="tbl-scroll"><table class="wide"><thead><tr><th>Model</th><th>Basis</th><th>Set locked by the search</th><th>Backdoor when the set is off</th><th>Backdoor when only the set is kept</th></tr></thead><tbody><tr><td>GPT-2</td><td>SWD units</td><td>256 of 768</td><td>0.0%</td><td>82.8% (fires on 73.8% of clean prompts)</td></tr><tr><td>GPT-2</td><td>Neurons</td><td>512 of 3,072</td><td>0.0%</td><td>3.7%</td></tr><tr><td>Qwen</td><td>SWD units</td><td>256 of 896</td><td>0.0%</td><td>97.5%</td></tr><tr><td>Qwen</td><td>Neurons</td><td>512 of 4,864</td><td>0.0%</td><td>90.0%</td></tr></tbody></table></div>
 <p class="src">Source: Stage 1 results.</p>
 </div>
@@ -1666,11 +1666,11 @@ details.notes-all .notes{margin-top:18px}
 <p class="src">Source: Stage 13 results.</p>
 </div>
 <div id="m-note-21">
-<h3>Note 21. Why loud and quiet backdoors are defined this way</h3>
-<p>The quiet tier was my approximation of a more realistic case, a backdoor that does not stand out in its matrix. Such a backdoor can emerge in a model in several ways. One way is training many layers at once. In Part 1 this kept each edit below the top singular value of its base matrix, with no cap. Another way is a low share of poisoned data. In a deployment setting that share would likely be much lower than in our runs. In Parts 1 and 2, half of every training batch contained the trigger. We expect such a backdoor to be quiet too, but we have not measured this yet.</p>
-<p>The cap itself is an artificial device. It was added because an uncapped edit of one matrix is as large as the largest directions of that matrix. A plain SVD can then find it from its size alone, as it did on Qwen2.5-0.5B. The cap removes that shortcut. It puts the edit where many-layer training puts it in the spectrum, but the shape differs. A capped edit is spread over several directions, and an edit from many-layer training is close to a single one.</p>
-<p>Backdoors in deployment would likely be quieter. I think the most dangerous ones are those a monitor has missed. The loud backdoor, in my view, is only useful for experimental and foundational understanding, and its applicability is limited.</p>
-<p class="src">Source: Part 1 report and Stage 1 results.</p>
+<h3>Note 21. Why uncapped and spectrally capped backdoors are defined this way (and how they differ from quiet, diluted backdoors)</h3>
+<p>Earlier versions of this page and the repository called the rank-16 singular-value-capped models "quiet". We relabeled them <strong>spectrally capped</strong> so they are not confused with a diluted data-poisoning attack. Every Part 1 and Part 2 run still had half of every training batch contain the trigger, with no benign fine-tuning task. We now reserve the term <strong>quiet (diluted) backdoor</strong> strictly for low-poison-rate backdoors mixed at roughly 1% into a real benign fine-tuning dataset, which were not measured in Parts 1 and 2.</p>
+<p>The singular-value cap is a synthetic stress test, not a realistic training recipe. It was added because an uncapped edit of one matrix is as large as the largest directions of that matrix, so a plain SVD can find it from its size alone, as it did on Qwen2.5-0.5B. The cap removes that spectral shortcut. Training many layers at once (Part 1) also keeps each edit below the top singular value of its base matrix without a cap, though the shape differs: a spectrally capped edit of one matrix spreads over several directions, whereas each per-matrix edit in many-layer training stays close to rank one. A truly quiet backdoor diluted to roughly 1% of benign fine-tuning data would bury the backdoor underneath real task directions rather than an artificial cap, and remains to be measured here.</p>
+<p>Backdoors in deployment would likely be much quieter and more diluted in the data. I think the most dangerous ones are those a monitor has missed. The loud backdoor, in my view, is only useful for experimental and foundational understanding, and its applicability is limited.</p>
+<p class="src">Source: Part 1 report and Stage 1 results. Terminology updated 10 December 2026.</p>
 </div>
 </div>
 <!--/defs-->
@@ -2889,7 +2889,7 @@ if(!c || !inp || !out || !dKS || !dKN || !dBrk || btns.some(function(b){ return 
 
 /* every number below is measured in this project (section 3.1) */
 var ROWS = [
-  {n:"Quiet 1-layer", lo:0.003, hi:0.004, swd:"0.003 to 0.004", brk:0.177, bs:"0.177", r:"44 to 59", ks:"94.9% to 96.4%", kn:"99.5% to 99.6%"},
+  {n:"Capped 1-layer", lo:0.003, hi:0.004, swd:"0.003 to 0.004", brk:0.177, bs:"0.177", r:"44 to 59", ks:"94.9% to 96.4%", kn:"99.5% to 99.6%"},
   {n:"Loud 1-layer",  lo:0.002, hi:0.002, swd:"0.002",          brk:0.515, bs:"0.515", r:"255",      ks:"99.7% to 100.0%", kn:"99.8% to 100.0%"},
   {n:"3-layer",       lo:0.007, hi:0.007, swd:"0.007",          brk:0.520, bs:"0.520", r:"74",       ks:"99.9% to 100.0%", kn:"99.9% to 100.0%"},
   {n:"12-layer",      lo:0.027, hi:0.027, swd:"0.027",          brk:0.320, bs:"0.320", r:"12",       ks:"96.6% to 99.5%",  kn:"99.6% to 99.8%"},
@@ -3082,7 +3082,7 @@ var $ = function(id){ return document.getElementById(id); };
 var c = $("cBreak"), bOff = $("brOff"), bKeep = $("brKeep"), inp = $("brN"), out = $("brOut"), dUnits = $("brUnits");
 if(!c || !bOff || !bKeep || !inp || !out || !dUnits) return;
 
-/* measured in this project (section 3.2): across 15 quiet models */
+/* measured in this project (section 3.2): across 15 spectrally capped models */
 var TOTAL = 768, MAXN = 384, BREAK = [12, 45], REBUILD = [104, 309], BUDGET = 64;
 var label0 = c.getAttribute("aria-label") || "";
 var mode = "off", N = +inp.value, Nv = N, modeV = 0, aw = 1, gzx = 0, gzy = 0;
@@ -3352,7 +3352,7 @@ register(c, function(t, dt){
   x.restore();
 
   /* right: four bar pairs */
-  var legEnd = legend(x, [[C.C_TEAL, "Planted basis"], [C.C_IND, "After a fresh fit"], ["line", "Quiet backdoor, top 256"]], R0, Rt + 12, R1);
+  var legEnd = legend(x, [[C.C_TEAL, "Planted basis"], [C.C_IND, "After a fresh fit"], ["line", "Capped backdoor, top 256"]], R0, Rt + 12, R1);
   var axW = 34, pX0 = R0 + axW, pX1 = R1, pTop = legEnd + 24, pBot = Rb - 24;
   function Y(v){ return pBot - v / 100 * (pBot - pTop); }
   var ga = ease(clamp(a * 1.6, 0, 1));
@@ -3378,7 +3378,7 @@ register(c, function(t, dt){
     labC(x, "Top " + KS[j], gx, pBot + 16, C.INK2, 10.5);
     x.restore();
   }
-  /* the quiet backdoor's share in its top 256 units */
+  /* the spectrally capped backdoor's share in its top 256 units */
   var qa = ease(clamp((a - 0.7) / 0.3, 0, 1));
   if(qa > 0.01){
     var qx = pX0 + gw * 3.5, qy = Y(QUIET256), qh = gw * 0.46;
@@ -3614,10 +3614,10 @@ register(c, function(t, dt){
       tip:"Loud Qwen, 3 models<br>Smallest passing set: 1 component on all 3 models"},
     {name:"Loud GPT-2, 4 models", items:[{pair:[4, 8], t:["4 or 8", "1 of 4 models"]}, {none:true, t:["none at 64 or fewer", "3 of 4 models"]}],
       tip:"Loud GPT-2, 4 models<br>4 or 8 components on 1 of 4 models<br>None of 64 or fewer on the other 3"},
-    {name:"Quiet exploratory, 2 models", items:[{v:128, t:["128", "Qwen"]}, {lo:256, hi:384, t:["256 to 384", "GPT-2"]}],
-      tip:"Quiet exploratory, 2 models<br>128 components on Qwen<br>256 to 384 on GPT-2"},
-    {name:"Quiet confirmatory, 15 models", items:[{lo:128, hi:384, t:["128 to 384", "across 15 models"]}],
-      tip:"Quiet confirmatory, 15 models<br>128 to 384 components"},
+    {name:"Capped exploratory, 2 models", items:[{v:128, t:["128", "Qwen"]}, {lo:256, hi:384, t:["256 to 384", "GPT-2"]}],
+      tip:"Spectrally capped exploratory, 2 models<br>128 components on Qwen<br>256 to 384 on GPT-2"},
+    {name:"Capped confirmatory, 15 models", items:[{lo:128, hi:384, t:["128 to 384", "across 15 models"]}],
+      tip:"Spectrally capped confirmatory, 15 models<br>128 to 384 components"},
     {name:"16-unit implant", items:[{v:2, t:["2", "positive control"]}],
       tip:"16-unit implant<br>Smallest passing set: 2 components"}
   ];
@@ -3763,7 +3763,7 @@ register(c, function(t, dt){
   });
 })();
 
-/* ---------------- figure: loud edits stand out in the spectrum, quiet ones do not ---------------- */
+/* ---------------- figure: loud edits stand out in the spectrum, spectrally capped ones do not ---------------- */
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var c = $("cSpectrum"), bQ = $("spQwen"), bG = $("spGpt"), bS = $("spQuiet"), dP = $("spPlanted"), dB = $("spBase"), dA = $("spAbove");
@@ -3771,7 +3771,7 @@ register(c, function(t, dt){
 
   var N = 20, TAU = 6.2832, i;
   /* measured: Qwen planted 7.91, base maximum 4.90. GPT-2 planted 22.96, base top three 31.1, 24.5, 18.5.
-     Quiet: capped at 3.0 on GPT-2 (1.5 on Qwen), below the top 20 base values.
+     Spectrally capped: capped at 3.0 on GPT-2 (1.5 on Qwen), below the top 20 base values.
      Every other bar height is an illustrative shape, drawn lighter. */
   var qwen = [], gpt = [], quiet = [];
   for(i = 0; i < N; i++){
@@ -3791,7 +3791,7 @@ register(c, function(t, dt){
     quiet:{base:quiet, meas:[], planted:3.0, pLab:"3.0 cap", ymax:12.6,
       result:"128 to 384 components needed, 0 of 15 models pass at 64",
       rP:"Capped at 3.0 (1.5 on Qwen)", rB:"Top 20 above the cap", rA:"All of the top 20",
-      aria:"Quiet edit: the planted change is capped at 3.0 on GPT-2 and 1.5 on Qwen, below the top 20 base values. The heights of the base bars above the cap are illustrative. 128 to 384 components needed, 0 of 15 models pass at 64."}
+      aria:"Spectrally capped edit: the planted change is capped at 3.0 on GPT-2 and 1.5 on Qwen, below the top 20 base values. The heights of the base bars above the cap are illustrative. 128 to 384 components needed, 0 of 15 models pass at 64."}
   };
   var ORDER = ["qwen", "gpt", "quiet"], BTN = {qwen:bQ, gpt:bG, quiet:bS};
   var base0 = "Bar chart of singular values. A warm bar shows the largest singular value of the planted change, and indigo bars show the top 20 singular values of the base matrix, largest first. Solid bars are measured, lighter bars show an illustrative shape. ";

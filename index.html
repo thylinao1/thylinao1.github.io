@@ -291,6 +291,22 @@
             </div>
           </div>
         </div></li>
+        <li class="card-li"><div class="project-card" data-project-id="masked-distress" tabindex="0" role="button" aria-haspopup="dialog">
+          <span class="project-title">Internal Distress States &amp; Agent Misalignment</span><span class="meta">Aug 2026 to now</span>
+          <span class="desc">Writing-style prompts silence verbalized distress while linear probes still read it; user anger shifts persistent CoT pressure states and cheating thoughts.</span>
+          <p class="sub">Apart Sprint · Longview Digital Minds Fellowship · TARA</p>
+          <div class="project-detail">
+            <ul>
+              <li>Showed writing-style prompts cut Gemma 3 12B&rsquo;s verbalized distress by 83.5%, while internal representations still reflect it (1.00 AUC, linear probe).</li>
+              <li>Measured how user anger raised cheating thoughts in Qwen3.6-27B&rsquo;s CoT by 17&ndash;19 pp on impossible tasks (+11 pp vs excited) and increased misalignment.</li>
+              <li>Found user anger maps sharply into internals at the prompt (+2.5 SD) then fades, while &lsquo;calm&rsquo; and &lsquo;task going badly&rsquo; dominate across ~10k CoT tokens.</li>
+            </ul>
+            <div class="detail-actions">
+              <a href="projects/masked-distress.html" target="_blank" rel="noopener">Project page ↗</a>
+              <a href="projects/assets/masked-distress-paper.pdf" target="_blank" rel="noopener">Short paper ↗</a>
+            </div>
+          </div>
+        </div></li>
         <li class="card-li"><div class="project-card" data-project-id="code-backdoors" tabindex="0" role="button" aria-haspopup="dialog">
           <span class="project-title">Linear Probes vs Monitors for Code Backdoors</span><span class="meta">Oct 2026 to now</span>
           <span class="desc">Comparing white-box linear probes against thinking monitors on unseen code backdoor types, honest bugs and exact token prefixes.</span>
@@ -301,22 +317,6 @@
               <li>Showed probes generalize to unseen backdoor types (0.98 median AUROC) and beat 14B monitors on sabotage vs honest bugs (6% vs 24% false flags).</li>
               <li>Found probes fire on the opening trigger tokens (0.96 vs 0.67 AUROC), while monitors lead on full code snippets at 1% FAR.</li>
             </ul>
-          </div>
-        </div></li>
-        <li class="card-li"><div class="project-card" data-project-id="masked-distress" tabindex="0" role="button" aria-haspopup="dialog">
-          <span class="project-title">Masked Distress</span><span class="meta">Aug 2026 to now</span>
-          <span class="desc">Routine style prompts silence Gemma 3 12B's stated distress while an internal probe still reads it; user distress drives cheating.</span>
-          <p class="sub">Apart Digital Minds Sprint, funded by the Longview Digital Minds Fellowship</p>
-          <div class="project-detail">
-            <ul>
-              <li>Showed that visible model distress is not its actual distress (Gemma 3 12B) through linear probe reading of the internal activations.</li>
-              <li>Quantified how emotional distress caused by a user influences model misalignment, verbalized chain of thought, and makes it more prone to cheat.</li>
-              <li>Analyzed internal representations: &lsquo;task going badly&rsquo; and &lsquo;ashamed&rsquo; directions are strongly associated with cheating.</li>
-            </ul>
-            <div class="detail-actions">
-              <a href="projects/masked-distress.html" target="_blank" rel="noopener">Project page ↗</a>
-              <a href="projects/assets/masked-distress-paper.pdf" target="_blank" rel="noopener">Short paper ↗</a>
-            </div>
           </div>
         </div></li>
         <li class="card-li"><div class="project-card" data-project-id="tom-likelihoods" tabindex="0" role="button" aria-haspopup="dialog">

@@ -108,7 +108,7 @@
     .cols{grid-template-columns:1fr; row-gap:26px}
     .cols > div{display:contents}
     .cols section{margin:0}
-    #s-results{order:1} #s-papers{order:2} #s-exp{order:3} #s-blogs{order:4} #s-projects{order:5} #s-edu{order:6}
+    #s-results{order:1} #s-papers{order:2} #s-exp{order:3} #s-projects{order:4} #s-blogs{order:5} #s-edu{order:6}
   }
   @media(max-width:520px){
     .wrap{padding:0 16px}
@@ -272,71 +272,80 @@
       </ul>
     </section>
 
-    <section id="s-blogs" aria-labelledby="h-blogs">
-      <h2 id="h-blogs">Blogs</h2>
-      <ul class="list rows">
-        <li><a href="projects/evaluation-awareness.html" target="_blank" rel="noopener">When a Model Knows It Is Being Tested</a><span class="meta">Nov 2026</span>
-          <span class="desc">What can go wrong at each stage of an experiment that steers a model's evaluation awareness.</span></li>
-        <li><a href="projects/model-as-judge.html" target="_blank" rel="noopener">When the Judge Is a Language Model</a><span class="meta">Sep 2026</span>
-          <span class="desc">State-of-the-art LLM-as-a-judge applications for screening and the problems with them.</span></li>
-        <li><a href="projects/leaderboards.html" target="_blank" rel="noopener">What the Leaderboards Are Actually Measuring</a><span class="meta">Sep 2026</span>
-          <span class="desc">A critique of the public evaluation metrics for frontier AI models, using the launch week of Claude Fable 5.1 and GPT-6 Astra as the case.</span></li>
-        <li><a href="projects/p-values.html" target="_blank" rel="noopener">One in Twenty</a><span class="meta">Jul 2026</span>
-          <span class="desc">Why the 0.05 significance threshold misleads.</span></li>
-        <li><a href="projects/hidden-markov-models.html" target="_blank" rel="noopener">Lamps in the Dark</a><span class="meta">Jun 2026</span>
-          <span class="desc">A geometric interpretation of hidden Markov models and the EM algorithm (incl. forward-backward &amp; Viterbi).</span></li>
-      </ul>
-    </section>
-
     <section id="s-projects" aria-labelledby="h-projects">
       <h2 id="h-projects">Interpretability &amp; Safety Research</h2>
       <ul class="list rows">
         <li class="card-li"><div class="project-card" data-project-id="weight-decomp" tabindex="0" role="button" aria-haspopup="dialog">
-          <span class="project-title">Weight Decomposition for Backdoors</span><span class="meta">Nov 2026 to now</span>
+          <span class="project-title">Backdoors in Model Weights</span><span class="meta">Nov 2026 to now</span>
+          <span class="desc">How SFT-implanted backdoors are stored across layers and whether weight decomposition or blind weight methods can isolate them.</span>
           <p class="sub">Funded by TARA · Supervisor: Kyle Reynoso, SASH</p>
           <div class="project-detail">
             <ul>
-              <li>Testing whether weight decomposition methods recover a backdoor planted by a known low-rank update (SWD).</li>
-              <li>Benchmarking over LoRA rank, trigger type and target matrix up to Qwen2.5-3B, and comparison with VPD on the released 67M model.</li>
+              <li>Tracked how SFT-implanted backdoors are stored across layers (GPT-2, Qwen2.5).</li>
+              <li>Derived implications for backdoor detection and mitigation (e.g. avoid single-layer pruning and check for sudden shifts in attention routing during training).</li>
+              <li>Tested if weight-matrix decomposition methods (SVD, SWD, VPD and a neuron dictionary) cleanly isolate or help find a &lsquo;quiet&rsquo; backdoor in GPT-2, Qwen2.5-0.5B and a 4-layer Goodfire model.</li>
+              <li>Motivated by model eval awareness and deception: testing trigger-blind backdoor detection from weights, diffings and update projections.</li>
             </ul>
             <div class="detail-actions">
               <a href="projects/backdoors-in-weights.html" target="_blank" rel="noopener">Project page ↗</a>
             </div>
           </div>
         </div></li>
-        <li class="card-li"><div class="project-card" data-project-id="tom-likelihoods" tabindex="0" role="button" aria-haspopup="dialog">
-          <span class="project-title">LLM Likelihoods for Bayesian Theory-of-Mind</span><span class="meta">Sep to Nov 2026</span>
-          <p class="sub">Supervisor: Prof. Tan Zhi-Xuan, NUS CoSI Lab</p>
+        <li class="card-li"><div class="project-card" data-project-id="code-backdoors" tabindex="0" role="button" aria-haspopup="dialog">
+          <span class="project-title">Linear Probes vs Monitors for Code Backdoors</span><span class="meta">Oct 2026 to now</span>
+          <span class="desc">Comparing white-box linear probes against thinking monitors on unseen code backdoor types, honest bugs and exact token prefixes.</span>
+          <p class="sub">TARA Singapore</p>
           <div class="project-detail">
             <ul>
-              <li>Measured how stable LLM judgements of a person's beliefs and goals are under meaning-preserving rewording (2 datasets, 5 model families).</li>
-              <li>Evaluated benchmark memorization in frontier models, and whether larger/newer models natively perform Bayesian inference in the relevant scenarios.</li>
-              <li>Developing a reliable Bayesian probabilistic system that works with natural language.</li>
+              <li>Built a single-prompt code-backdoor corpus on Qwen3.8-27B (2,695 answers, 6 trigger types) to compare linear probes vs 9B/14B thinking monitors.</li>
+              <li>Showed probes generalize to unseen backdoor types (0.96&ndash;0.99 AUROC) and beat 14B monitors on sabotage vs honest bugs (6% vs 24% false flags).</li>
+              <li>Found probes fire on the opening trigger line (0.96 vs 0.67 AUROC) with no advance plan, while monitors lead on full files at 1% FAR (82% vs 53%).</li>
             </ul>
           </div>
         </div></li>
         <li class="card-li"><div class="project-card" data-project-id="masked-distress" tabindex="0" role="button" aria-haspopup="dialog">
           <span class="project-title">Masked Distress</span><span class="meta">Aug 2026 to now</span>
-          <p class="sub">Apart Digital Minds Sprint, then funded by the Longview Digital Minds Fellowship</p>
+          <span class="desc">Routine style prompts silence Gemma 3 12B's stated distress while an internal probe still reads it; user distress drives cheating.</span>
+          <p class="sub">Apart Digital Minds Sprint, funded by the Longview Digital Minds Fellowship</p>
           <div class="project-detail">
             <ul>
-              <li>Showed a system prompt can hide Gemma 3 12B's expressed distress (cut by 83.5%) while a probe on its hidden states still reads it before generation.</li>
-              <li>Evaluated how emotional distress caused by the user and the task drives misalignment in open-weight models.</li>
+              <li>Showed that visible model distress is not its actual distress (Gemma 3 12B) through linear probe reading of the internal activations.</li>
+              <li>Quantified how emotional distress caused by a user influences model misalignment, verbalized chain of thought, and makes it more prone to cheat.</li>
+              <li>Analyzed internal representations: &lsquo;task going badly&rsquo; and &lsquo;ashamed&rsquo; directions are strongly associated with cheating.</li>
             </ul>
             <div class="detail-actions">
               <a href="projects/masked-distress.html" target="_blank" rel="noopener">Project page ↗</a>
+              <a href="projects/assets/masked-distress-paper.pdf" target="_blank" rel="noopener">Short paper ↗</a>
+            </div>
+          </div>
+        </div></li>
+        <li class="card-li"><div class="project-card" data-project-id="tom-likelihoods" tabindex="0" role="button" aria-haspopup="dialog">
+          <span class="project-title">LLM Likelihoods for Bayesian Theory-of-Mind</span><span class="meta">Sep to Nov 2026</span>
+          <span class="desc">Testing how stable LLM belief and goal judgements are under rewording, RLCR/RLVR calibration and benchmark memorization.</span>
+          <p class="sub">Supervisor: Prof. Tan Zhi-Xuan, NUS CoSI Lab</p>
+          <div class="project-detail">
+            <ul>
+              <li>Measured how stable LLM judgements of a person's beliefs and goals are under meaning-preserving rewording (2 datasets, 5 model families).</li>
+              <li>Evaluated if larger/newer models natively perform Bayesian inference, tested if RLCR or RLVR calibration improved likelihood estimation and checked for benchmark memorization.</li>
+              <li>Current phase: Developing a reliable Bayesian probabilistic system that works with natural language.</li>
+            </ul>
+            <div class="detail-actions">
+              <a href="projects/assets/tom-likelihoods-paper.pdf" target="_blank" rel="noopener">Short paper ↗</a>
             </div>
           </div>
         </div></li>
         <li class="card-li"><div class="project-card" data-project-id="bayes-cot" tabindex="0" role="button" aria-haspopup="dialog">
           <span class="project-title">Bayesian CoT Faithfulness</span><span class="meta">Jul 2026</span>
+          <span class="desc">A Bayesian causal-mediation framework (PyMC) with confounding sensitivity sweeps to measure whether chain-of-thought causes an answer.</span>
           <p class="sub">Funded by a BlueDot AI Safety Grant</p>
           <div class="project-detail">
             <ul>
-              <li>Built a Bayesian causal-mediation framework that measures whether an LLM's chain-of-thought causes its answer, with a confounding sensitivity sweep.</li>
+              <li>Built a Bayesian causal-mediation framework (PyMC, NUTS sampling) that measures whether an LLM's chain-of-thought causes its answer.</li>
+              <li>Added a confounding sensitivity sweep; on synthetic data with known ground truth, the method recovered the true effects (95% credible intervals).</li>
             </ul>
             <div class="detail-actions">
               <a href="https://thylinao1.github.io/bayes-cot-faithfulness/site/" target="_blank" rel="noopener">Project page ↗</a>
+              <a href="projects/assets/bayes-cot-paper.pdf" target="_blank" rel="noopener">Short paper ↗</a>
             </div>
           </div>
         </div></li>
@@ -429,6 +438,22 @@
           </div></li>
               </ul>
       </details>
+    </section>
+
+    <section id="s-blogs" aria-labelledby="h-blogs">
+      <h2 id="h-blogs">Blogs</h2>
+      <ul class="list rows">
+        <li><a href="projects/evaluation-awareness.html" target="_blank" rel="noopener">When a Model Knows It Is Being Tested</a><span class="meta">Nov 2026</span>
+          <span class="desc">What can go wrong at each stage of an experiment that steers a model's evaluation awareness.</span></li>
+        <li><a href="projects/model-as-judge.html" target="_blank" rel="noopener">When the Judge Is a Language Model</a><span class="meta">Sep 2026</span>
+          <span class="desc">State-of-the-art LLM-as-a-judge applications for screening and the problems with them.</span></li>
+        <li><a href="projects/leaderboards.html" target="_blank" rel="noopener">What the Leaderboards Are Actually Measuring</a><span class="meta">Sep 2026</span>
+          <span class="desc">A critique of the public evaluation metrics for frontier AI models, using the launch week of Claude Fable 5.1 and GPT-6 Astra as the case.</span></li>
+        <li><a href="projects/p-values.html" target="_blank" rel="noopener">One in Twenty</a><span class="meta">Jul 2026</span>
+          <span class="desc">Why the 0.05 significance threshold misleads.</span></li>
+        <li><a href="projects/hidden-markov-models.html" target="_blank" rel="noopener">Lamps in the Dark</a><span class="meta">Jun 2026</span>
+          <span class="desc">A geometric interpretation of hidden Markov models and the EM algorithm (incl. forward-backward &amp; Viterbi).</span></li>
+      </ul>
     </section>
   </div>
 </main>

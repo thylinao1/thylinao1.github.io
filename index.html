@@ -293,17 +293,18 @@
         </div></li>
         <li class="card-li"><div class="project-card" data-project-id="masked-distress" tabindex="0" role="button" aria-haspopup="dialog">
           <span class="project-title">Internal Distress States &amp; Agent Misalignment</span><span class="meta">Aug 2026 to now</span>
-          <span class="desc">Writing-style prompts silence verbalized distress while linear probes still read it; user anger shifts persistent CoT pressure states and cheating thoughts.</span>
+          <span class="desc">Neutral writing-style prompts blind text-only distress monitors (&minus;83.5%) while linear probes hold 1.00 AUC; user anger drives +17&ndash;19 pp CoT cheating and persistent layer-51 shifts.</span>
           <p class="sub">Apart Sprint · Longview Digital Minds Fellowship · TARA</p>
           <div class="project-detail">
             <ul>
-              <li>Showed writing-style prompts cut Gemma 3 12B&rsquo;s verbalized distress by 83.5%, while internal representations still reflect it (1.00 AUC, linear probe).</li>
-              <li>Measured how user anger raised cheating thoughts in Qwen3.6-27B&rsquo;s CoT by 17&ndash;19 pp on impossible tasks (+11 pp vs excited) and increased misalignment.</li>
-              <li>Found user anger maps sharply into internals at the prompt (+2.5 SD) then fades, while &lsquo;calm&rsquo; and &lsquo;task going badly&rsquo; dominate across ~10k CoT tokens.</li>
+              <li>Exposed a blind spot in text-only monitors (Gemma 3 12B): neutral writing-style prompts cut stated distress by 83.5%, yet linear probes stay at 1.00 AUC.</li>
+              <li>Isolated user anger on Qwen3.6-27B (pre-registered): angry prompts raised CoT cheating strategies by +17&ndash;19 pp (+11 pp vs excited; 0 pp solvable).</li>
+              <li>Traced layer-51 states (80 controls): prompt anger peaks (+2.5 SD) then fades, while lower &lsquo;calm&rsquo; and &lsquo;task going badly&rsquo; persist ~10k CoT tokens to code.</li>
             </ul>
             <div class="detail-actions">
-              <a href="projects/masked-distress.html" target="_blank" rel="noopener">Project page ↗</a>
-              <a href="projects/assets/masked-distress-paper.pdf" target="_blank" rel="noopener">Short paper ↗</a>
+              <a href="projects/masked-distress.html" target="_blank" rel="noopener">Masked Distress page ↗</a>
+              <a href="projects/assets/masked-distress-paper.pdf" target="_blank" rel="noopener">Masked Distress paper ↗</a>
+              <a href="projects/assets/user-tone-cheating-paper.pdf" target="_blank" rel="noopener">User Anger paper ↗</a>
             </div>
           </div>
         </div></li>
@@ -317,6 +318,9 @@
               <li>Showed probes generalize to unseen backdoor types (0.98 median AUROC) and beat 14B monitors on sabotage vs honest bugs (6% vs 24% false flags).</li>
               <li>Found probes fire on the opening trigger tokens (0.96 vs 0.67 AUROC), while monitors lead on full code snippets at 1% FAR.</li>
             </ul>
+            <div class="detail-actions">
+              <a href="projects/assets/code-backdoors-report.pdf" target="_blank" rel="noopener">Report ↗</a>
+            </div>
           </div>
         </div></li>
         <li class="card-li"><div class="project-card" data-project-id="tom-likelihoods" tabindex="0" role="button" aria-haspopup="dialog">

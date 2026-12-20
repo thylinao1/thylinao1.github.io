@@ -510,9 +510,9 @@ ol.chk a:hover{background:rgba(61,90,128,.07);color:var(--ink);padding-left:12px
 .hnotes-a{grid-column:2;grid-row:1 / span 2;display:inline-flex;align-items:center;gap:12px;padding-left:26px;border-left:1px solid rgba(31,37,48,.2);align-self:stretch;font-family:var(--font-mono);font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-deep);white-space:nowrap}
 .hnotes .arrow{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-deep);color:#fff;font-size:14px;letter-spacing:0;transition:transform .24s var(--ease),background .24s var(--ease)}
 .hnotes:hover .arrow{transform:translateX(4px);background:var(--deep)}
-@media(max-width:720px){.hnotes{width:100%;column-gap:12px;padding:14px 18px 15px}.hnotes-k{grid-column:1 / -1;font-size:22px;padding-right:4px}.hnotes-t{font-size:15px}
-  .hnotes-a{grid-row:2;align-self:center;gap:9px;padding-left:0;border-left:0;font-size:10.5px}.hnotes .arrow{width:26px;height:26px;font-size:12px}}
-@media(max-width:351px){.hnotes{grid-template-columns:minmax(0,1fr)}.hnotes-t{white-space:normal}.hnotes-a{grid-column:1;grid-row:3;justify-content:space-between;margin-top:8px}}
+@media(max-width:720px){.hnotes{grid-template-columns:minmax(0,1fr);width:100%;padding:14px 18px 13px}.hnotes-k{font-size:22px;padding-right:4px}.hnotes-t{font-size:15px;white-space:normal}
+  .hnotes-a{grid-column:1;grid-row:3;justify-content:space-between;gap:9px;margin-top:9px;padding-left:0;border-left:0;font-size:10.5px}.hnotes .arrow{width:26px;height:26px;font-size:12px}}
+@media(max-width:374px){.hnotes-t{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.hnotes,.hnotes .arrow{transition:none}.hnotes:hover,.hnotes:active{transform:none}.hnotes:hover .arrow{transform:none}}
 .read p b{color:var(--ink);font-weight:600}
 
@@ -650,7 +650,7 @@ body{font-size:18px}
     <p class="who"><b>Maksim Silchenko</b> &nbsp;&middot;&nbsp; National University of Singapore</p>
     <a class="hnotes" href="assets/evaluation-awareness/original-notes.pdf" target="_blank" rel="noopener">
       <span class="hnotes-k">Original handwritten notes</span>
-      <span class="hnotes-t">this blog is based on</span>
+      <span class="hnotes-t">this blog is based on (100% human written)</span>
       <span class="hnotes-a">PDF &middot; 4 pages <span class="arrow">&rarr;</span></span>
     </a>
     <div class="hbtns">

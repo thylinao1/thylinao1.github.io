@@ -496,19 +496,24 @@ ol.chk a:hover{background:rgba(61,90,128,.07);color:var(--ink);padding-left:12px
 @media(max-width:640px){.readout div:last-child:nth-child(odd){grid-column:1 / -1}}
 
 /* ---------- this essay: the link to the original notes ---------- */
-.hnotes{display:flex;align-items:center;gap:18px;width:fit-content;max-width:100%;margin:32px 0 0;padding:15px 20px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:rgba(16,22,38,.5);color:#fff;
-  transition:background .3s var(--ease),border-color .3s var(--ease),transform .3s var(--ease)}
-.hnotes:hover{background:rgba(16,22,38,.76);border-color:rgba(255,255,255,.5);color:#fff;transform:translateY(-2px)}
-.hnotes:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.hnotes-k{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#93a2bb}
-.hnotes-t{font-size:16.5px;line-height:1.35;color:#e6e9f1;white-space:nowrap}
-.hnotes-a{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;color:#fff;white-space:nowrap;margin-left:auto}
-@media(max-width:720px){.hnotes{flex-wrap:wrap;gap:6px 14px;width:100%}.hnotes-t{order:3;flex:1 1 100%;font-size:15.5px}}
-@media(max-width:420px){.hnotes-t{font-size:14.5px}}
-@media(max-width:372px){.hnotes-t{white-space:normal}}
-.hnotes .arrow{display:inline-block;transition:transform .24s var(--ease)}
-.hnotes:hover .arrow{transform:translateX(4px)}
-@media (prefers-reduced-motion:reduce){.hnotes,.hnotes .arrow{transition:none}.hnotes:hover{transform:none}}
+/* A sheet of paper under the hero lamp: the one light surface on the dark field, with a folded corner. */
+.hnotes{--paper:#f6eedd;--fold:19px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:34px;row-gap:3px;width:fit-content;max-width:100%;margin:30px 0 0;padding:15px 24px 17px 24px;border:0;border-radius:3px;color:var(--ink);
+  background:linear-gradient(225deg,transparent calc(var(--fold) * .7071),var(--paper) calc(var(--fold) * .7071 + .6px));
+  filter:drop-shadow(0 16px 22px rgba(4,6,16,.6)) drop-shadow(0 0 26px rgba(238,206,160,.2));
+  transition:transform .3s var(--ease),filter .3s var(--ease)}
+.hnotes::after{content:"";position:absolute;top:0;right:0;width:var(--fold);height:var(--fold);border-bottom-left-radius:3px;background:linear-gradient(225deg,transparent 50%,#d6c4a0 50.5%,#e9dcc0 100%);box-shadow:-2px 2px 3px -1px rgba(70,48,14,.3)}
+.hnotes:hover{--paper:#fffaf0;color:var(--ink);border:0;transform:translateY(-3px);filter:drop-shadow(0 22px 26px rgba(4,6,16,.66)) drop-shadow(0 0 34px rgba(238,206,160,.34))}
+.hnotes:active{transform:translateY(-1px)}
+.hnotes:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.hnotes-k{grid-column:1;grid-row:1;font-family:var(--font-display);font-size:24px;line-height:1.15;font-weight:500;letter-spacing:-.005em;color:var(--ink)}
+.hnotes-t{grid-column:1;grid-row:2;font-size:16px;line-height:1.35;color:var(--ink-2);white-space:nowrap}
+.hnotes-a{grid-column:2;grid-row:1 / span 2;display:inline-flex;align-items:center;gap:12px;padding-left:26px;border-left:1px solid rgba(31,37,48,.2);align-self:stretch;font-family:var(--font-mono);font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-deep);white-space:nowrap}
+.hnotes .arrow{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-deep);color:#fff;font-size:14px;letter-spacing:0;transition:transform .24s var(--ease),background .24s var(--ease)}
+.hnotes:hover .arrow{transform:translateX(4px);background:var(--deep)}
+@media(max-width:720px){.hnotes{width:100%;column-gap:12px;padding:14px 18px 15px}.hnotes-k{grid-column:1 / -1;font-size:22px;padding-right:4px}.hnotes-t{font-size:15px}
+  .hnotes-a{grid-row:2;align-self:center;gap:9px;padding-left:0;border-left:0;font-size:10.5px}.hnotes .arrow{width:26px;height:26px;font-size:12px}}
+@media(max-width:351px){.hnotes{grid-template-columns:minmax(0,1fr)}.hnotes-t{white-space:normal}.hnotes-a{grid-column:1;grid-row:3;justify-content:space-between;margin-top:8px}}
+@media (prefers-reduced-motion:reduce){.hnotes,.hnotes .arrow{transition:none}.hnotes:hover,.hnotes:active{transform:none}.hnotes:hover .arrow{transform:none}}
 .read p b{color:var(--ink);font-weight:600}
 
 /* ---------- this essay: try it yourself ---------- */
@@ -644,8 +649,8 @@ body{font-size:18px}
     <p class="sub">Language models can notice that they are being evaluated, and this can change what they do. One proposed fix is to change the model's internal state during the test, so that it acts as if it were deployed. This blog goes through such an experiment stage by stage and looks at what can go wrong.</p>
     <p class="who"><b>Maksim Silchenko</b> &nbsp;&middot;&nbsp; National University of Singapore</p>
     <a class="hnotes" href="assets/evaluation-awareness/original-notes.pdf" target="_blank" rel="noopener">
-      <span class="hnotes-k">Original notes</span>
-      <span class="hnotes-t">The unedited notes that this blog is based on</span>
+      <span class="hnotes-k">Original handwritten notes</span>
+      <span class="hnotes-t">this blog is based on</span>
       <span class="hnotes-a">PDF &middot; 4 pages <span class="arrow">&rarr;</span></span>
     </a>
     <div class="hbtns">

@@ -130,10 +130,13 @@
   </div>
     <p class="interests"><span>AI safety</span><span>Interpretability</span><span>Evaluations</span></p>
     <nav class="links" aria-label="Contact">
-      <a href="mailto:mthylinao@gmail.com">Email</a>
+      <a href="mailto:maks.silchenko.04@gmail.com">Email</a>
       <a href="Maksim_Silchenko_CV.pdf" target="_blank" rel="noopener">CV</a>
       <a href="https://github.com/thylinao1" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://www.linkedin.com/in/maksim-s-278971257/" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://huggingface.co/thylinao" target="_blank" rel="noopener">Hugging Face</a>
+      <a href="https://www.lesswrong.com/users/thylinao1" target="_blank" rel="noopener">LessWrong</a>
+      <a href="https://thylinao.substack.com" target="_blank" rel="noopener">Substack</a>
+      <a href="https://www.linkedin.com/in/maksimsilchenko/" target="_blank" rel="noopener">LinkedIn</a>
     </nav>
 </header>
 
@@ -192,13 +195,12 @@
     <section id="s-edu" aria-labelledby="h-edu">
       <h2 id="h-edu">Education</h2>
       <ul class="list rows">
-        <li><span>NUS &middot; MSc, School of Computing, specialising in Machine Learning</span><span class="meta">2026 to 2028</span></li>
+        <li><span>NUS &middot; MSc, School of Computing</span><span class="meta">2026 to 2028</span></li>
         <li><span>City, University of London &middot; BSc, First-Class Honours</span><span class="meta">2022 to 2026</span></li>
       </ul>
       <details class="more">
         <summary>Exchanges, scholarships and programmes</summary>
         <ul class="edu-extra">
-          <li>BSc in International Business at City, specializing in AI &amp; Quantitative Methods</li>
           <li>Highest grade in cohort in Quantitative Methods &amp; Analytics, AI &amp; Big Data and the Final Year Capstone Project (The TCM Group)</li>
           <li>Exchange programs: UT Austin (2023, fully funded), ESADE (2024, fully funded and stipend), NUS (2025, fully funded and stipend)</li>
           <li>TARA (1st Place) and BlueDot Technical AI Safety programmes (2026); ML4Good bootcamp, Hong Kong (Oct 2026)</li>
@@ -233,7 +235,7 @@
             <ul>
               <li>Research on generative ranking over long user histories (HSTU, MTGR, HPGR) and multi-task ranking that fixes rare conversion targets (PLE vs ESMM, AITM).</li>
               <li>Decomposing how optimiser and weight-matrix structure shape what parameters learn to solve the seesaw effect and class imbalance in millions of rows.</li>
-              <li>Testing novel approaches: training dynamics monitoring, final weights manipulation by agents, intermediate loss targets, teacher model diffusion.</li>
+              <li>Testing approaches: training dynamics monitoring, final weights manipulation by agents, intermediate loss targets, teacher model diffusion.</li>
             </ul>
             <p><strong>Project 2: LLM Screening Evaluation, NUS Business School</strong> · Advisor: Prof. Tan Hong Ming</p>
             <ul>
@@ -306,6 +308,26 @@
             </ul>
             <div class="detail-actions">
               <a href="projects/assets/code-backdoors-report.pdf" target="_blank" rel="noopener">Report ↗</a>
+              <a href="https://github.com/thylinao1/probe-code-backdoors" target="_blank" rel="noopener">GitHub repo ↗</a>
+              <a href="https://huggingface.co/collections/thylinao/code-backdoors-linear-probes-vs-thinking-monitors" target="_blank" rel="noopener">Hugging Face dataset &amp; checkpoints ↗</a>
+            </div>
+          </div>
+        </div></li>
+        <li class="card-li"><div class="project-card" data-project-id="backdoors-in-weights" tabindex="0" role="button" aria-haspopup="dialog">
+          <span class="project-title">Backdoors in Model Weights: Storage, Decomposition and Detection</span><span class="meta">Nov to Dec 2026</span>
+          <span class="desc">Three-part study on how fine-tuned backdoors spread across layers (GPT-2 small, Qwen2.5-0.5B), whether SWD/SVD/VPD weight decompositions isolate them, and blind detection.</span>
+          <p class="sub">Independent research · Pre-registered protocols and public result pages</p>
+          <div class="project-detail">
+            <ul>
+              <li>Part 1 (Storage): Fine-tuned backdoors spread small edits (1% to 3% per matrix) across all trainable layers in GPT-2 small and Qwen2.5-0.5B rather than concentrating in one dominant matrix.</li>
+              <li>Part 2 (Decomposition): Across three small models with known ground-truth triggers, SWD, Matrix SVD, and VPD did not reliably isolate the backdoor into a small component set without trigger-bearing data.</li>
+              <li>Part 3 (Blind detection): Audited weight-change statistics, 100k trigger sweeps, and published trigger-naming detectors on Qwen2.5-0.5B and full-FT Qwen3-8B.</li>
+            </ul>
+            <div class="detail-actions">
+              <a href="projects/backdoors-in-weights.html" target="_blank" rel="noopener">Project overview ↗</a>
+              <a href="projects/backdoors-in-weights-part1.html" target="_blank" rel="noopener">Part 1 ↗</a>
+              <a href="projects/backdoors-in-weights-part2.html" target="_blank" rel="noopener">Part 2 ↗</a>
+              <a href="https://github.com/thylinao1/backdoors-in-weights" target="_blank" rel="noopener">GitHub repo ↗</a>
             </div>
           </div>
         </div></li>
@@ -335,6 +357,8 @@
             </ul>
             <div class="detail-actions">
               <a href="projects/assets/masked-distress-paper.pdf" target="_blank" rel="noopener">Paper ↗</a>
+              <a href="projects/masked-distress.html" target="_blank" rel="noopener">Project page ↗</a>
+              <a href="https://github.com/thylinao1/masked-distress" target="_blank" rel="noopener">GitHub repo ↗</a>
             </div>
           </div>
         </div></li>
@@ -452,7 +476,7 @@
         <li><a href="projects/evaluation-awareness.html" target="_blank" rel="noopener">When a Model Knows It Is Being Tested</a><span class="meta">Nov 2026</span>
           <span class="desc">What can go wrong at each stage of an experiment that steers a model's evaluation awareness.</span></li>
         <li><a href="projects/model-as-judge.html" target="_blank" rel="noopener">When the Judge Is a Language Model</a><span class="meta">Sep 2026</span>
-          <span class="desc">State-of-the-art LLM-as-a-judge applications for screening and the problems with them.</span></li>
+          <span class="desc">LLM-as-a-judge applications for screening and the problems with them.</span></li>
         <li><a href="projects/leaderboards.html" target="_blank" rel="noopener">What the Leaderboards Are Actually Measuring</a><span class="meta">Sep 2026</span>
           <span class="desc">A critique of the public evaluation metrics for frontier AI models, using the launch week of Claude Fable 5.1 and GPT-6 Astra as the case.</span></li>
         <li><a href="projects/p-values.html" target="_blank" rel="noopener">One in Twenty</a><span class="meta">Jul 2026</span>
